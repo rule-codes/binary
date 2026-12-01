@@ -1,0 +1,117 @@
+import Binary
+import Binary_Test_Support
+import Byte
+import Testing
+
+@testable import Binary
+
+enum `UInt32 Tests` {}
+
+extension `UInt32 Tests` {
+    @Suite
+    struct `UInt32 byte encoding preserves values and endianness` {
+    }
+}
+
+extension `UInt32 Tests`.`UInt32 byte encoding preserves values and endianness` {
+    @Suite struct `UInt32 values round trip across byte orders and numeric boundaries` {}
+
+    @Suite struct `No UInt32 byte encoding boundary cases are defined` {}
+
+    @Suite struct `No UInt32 byte encoding integration cases are defined` {}
+
+    @Suite(.serialized) struct `No UInt32 byte encoding performance cases are defined` {}
+}
+
+extension `UInt32 Tests`.`UInt32 byte encoding preserves values and endianness`
+    .`UInt32 values round trip across byte orders and numeric boundaries`
+{
+
+    @Test
+    func `Integer encoding writes bytes in little endian order`() {
+        let value: UInt32 = 0x1234_5678
+        let bytes = value.bytes(endianness: .little)
+        #expect(bytes == [0x78, 0x56, 0x34, 0x12].map { Byte(bitPattern: $0) })
+    }
+
+    @Test
+    func `Integer encoding writes bytes in big endian order`() {
+        let value: UInt32 = 0x1234_5678
+        let bytes = value.bytes(endianness: .big)
+        #expect(bytes == [0x12, 0x34, 0x56, 0x78].map { Byte(bitPattern: $0) })
+    }
+
+    @Test
+    func `Integer encoding represents zero with bytes that are all zero`() {
+        let value: UInt32 = 0
+        #expect(
+            value.bytes(endianness: .little)
+                == [0x00, 0x00, 0x00, 0x00].map { Byte(bitPattern: $0) }
+        )
+        #expect(
+            value.bytes(endianness: .big) == [0x00, 0x00, 0x00, 0x00].map { Byte(bitPattern: $0) }
+        )
+    }
+
+    @Test
+    func `Integer encoding preserves the maximum unsigned value`() {
+        let value: UInt32 = .max
+        #expect(
+            value.bytes(endianness: .little)
+                == [0xFF, 0xFF, 0xFF, 0xFF].map { Byte(bitPattern: $0) }
+        )
+        #expect(
+            value.bytes(endianness: .big) == [0xFF, 0xFF, 0xFF, 0xFF].map { Byte(bitPattern: $0) }
+        )
+    }
+
+    @Test
+    func `Little endian encoding and decoding recover the original integer`() {
+
+        let original: UInt32 = 0x1234_5678
+        let bytes = original.bytes(endianness: .little)
+        let recovered = UInt32(bytes: bytes, endianness: .little)
+        #expect(recovered == original)
+    }
+
+    @Test
+    func `Big endian encoding and decoding recover the original integer`() {
+
+        let original: UInt32 = 0xABCD_EF01
+        let bytes = original.bytes(endianness: .big)
+        let recovered = UInt32(bytes: bytes, endianness: .big)
+        #expect(recovered == original)
+    }
+
+    @Test
+    func `Integer decoding and encoding recover the original bytes`() {
+
+        let originalBytes = [0x12, 0x34, 0x56, 0x78].map { Byte(bitPattern: $0) }
+        let value = UInt32(bytes: originalBytes, endianness: .little)
+        let recoveredBytes = value?.bytes(endianness: .little)
+        #expect(recoveredBytes == originalBytes)
+    }
+
+    @Test
+    func `Byte conversion round trips a range of integer values`() {
+        let values: [UInt32] = [0, 1, 0xFF, 0x1_0000, 0x1234_5678, 0xABCD_EF01, .max]
+
+        for original in values {
+            let bytesLE = original.bytes(endianness: .little)
+            let recoveredLE = UInt32(bytes: bytesLE, endianness: .little)
+            #expect(recoveredLE == original)
+
+            let bytesBE = original.bytes(endianness: .big)
+            let recoveredBE = UInt32(bytes: bytesBE, endianness: .big)
+            #expect(recoveredBE == original)
+        }
+    }
+
+    @Test
+    func `byte count matches memory layout`() {
+        let value: UInt32 = 0x1234_5678
+        let bytes = value.bytes(endianness: .little)
+        #expect(bytes.count == MemoryLayout<UInt32>.size)
+        #expect(bytes.count == 4)
+    }
+}

@@ -1,0 +1,8 @@
+description: "Explicit-endianness byte codec for fixed-width integers, zero-copy on decode, in Swift."
+topics:
+  - primitives
+  - binary
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
