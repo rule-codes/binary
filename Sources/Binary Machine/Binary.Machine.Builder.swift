@@ -1,0 +1,48 @@
+#if Parser
+    public import Binary
+    import Graph
+    public import Machine
+    import Vector
+
+    extension Binary.Machine {
+
+        public typealias Mode = Machine::Machine.Capture.Mode.Unchecked
+
+        public struct Builder: ~Copyable {
+            @usableFromInline
+            var inner: Machine::Machine.Builder<Instruction, Fault, Mode>
+
+            @usableFromInline
+            init(maxDepth: Int? = nil) {
+                self.inner = Machine::Machine.Builder(maxDepth: maxDepth)
+            }
+        }
+
+    }
+
+    extension Binary.Machine.Builder {
+        @usableFromInline
+        mutating func allocate(_ node: Binary.Machine.Node) -> Binary.Machine.Node.ID {
+            inner.allocate(node)
+        }
+
+        @usableFromInline
+        var captures: Machine::Machine.Capture.Store<Binary.Machine.Mode> {
+            get { inner.captures }
+            _modify { yield &inner.captures }
+        }
+
+        @usableFromInline
+        consuming func build() -> Binary.Machine.Program {
+            inner.build()
+        }
+
+        @inlinable
+        public mutating func embed<Output>(
+            _ parser: Binary.Machine.Parser<Output>
+        ) -> Binary.Machine.Expression<Output> {
+            let node = Binary.Machine.Node.leaf(.embedded(parser.program, root: parser.root))
+            return Binary.Machine.Expression(node: inner.allocate(node))
+        }
+    }
+#endif

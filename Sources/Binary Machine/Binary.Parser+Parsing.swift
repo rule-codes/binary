@@ -1,0 +1,21 @@
+#if Parser
+    public import Binary
+    public import Byte
+    import Cursor
+
+    extension Binary.Parser: Parsing {
+
+        public typealias Input = ArraySlice<Byte>
+
+        public typealias Output = Value
+
+        public typealias Failure = Binary.Machine.Fault
+
+        public typealias Body = Never
+
+        @inlinable
+        public borrowing func parse(_ input: inout ArraySlice<Byte>) throws(Binary.Machine.Fault) -> Value {
+            try _parse(&input)
+        }
+    }
+#endif
