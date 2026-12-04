@@ -1,5 +1,6 @@
 #if Parser
     public import Binary
+    import Cardinal
     import Graph
     public import Machine
     import Vector
@@ -11,8 +12,8 @@
             var inner: Machine::Machine.Builder<Instruction, Fault, Machine::Machine.Capture.Mode.Unchecked>
 
             @usableFromInline
-            init(maxDepth: Int? = nil) {
-                self.inner = Machine::Machine.Builder(maxDepth: maxDepth)
+            init(depth: Cardinal? = nil) {
+                self.inner = Machine::Machine.Builder(depth: depth)
             }
         }
 

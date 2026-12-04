@@ -32,7 +32,7 @@
         }
     }
 
-    extension Parser::EndOfInput.Error {
+    extension Parser::Parser.First.Error {
 
         /// The end-of-input error that `fault` gives when a value of the type `typeName` is parsed.
         @inlinable

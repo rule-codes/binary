@@ -7,7 +7,7 @@
         public init(
             parsing input: inout ArraySlice<Byte>,
             endianness: Binary.Endianness
-        ) throws(Parser::EndOfInput.Error) {
+        ) throws(Parser::Parser.First.Error) {
             self = Self(repeating: 0)
             let elementSize = MemoryLayout<Element>.size
 

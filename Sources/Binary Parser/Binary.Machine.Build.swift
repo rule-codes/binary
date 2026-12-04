@@ -35,7 +35,7 @@
             depth: Cardinal? = nil,
             _ build: (inout Builder, Reference<Output>) -> Expression<Output>
         ) -> Parser<Output> {
-            var builder = Builder(maxDepth: depth.map { Int(exactly: $0) ?? .max })
+            var builder = Builder(depth: depth)
 
             let holeID = builder.allocate(.hole)
             let ref = Reference<Output>(node: holeID)

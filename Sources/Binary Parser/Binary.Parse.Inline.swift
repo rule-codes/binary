@@ -20,7 +20,7 @@
 
         public typealias Output = InlineArray<Count, Element>
 
-        public typealias Failure = Parser::EndOfInput.Error
+        public typealias Failure = Parser::Parser.First.Error
 
         @inlinable
         public func parse(_ input: inout Input) throws(Failure) -> Output {

@@ -53,12 +53,12 @@
             input: inout Input
         ) throws(Fault) -> Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked> where Input.Element == Byte, Input.Failure == Never {
 
-            let stackCapacity = (program.maxDepth ?? 10_000) * 4
+            let stackCapacity = (program.depth.map { Int(clamping: $0) } ?? 10_000) * 4
             var frames: [Binary.Machine.Frame<Input.Checkpoint>] = []
             frames.reserveCapacity(stackCapacity)
 
             var current = root
-            var arena = Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Arena(capacity: stackCapacity * 2)
+            var arena = Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Arena(capacity: Cardinal(UInt(stackCapacity * 2)))
             var depth = 0
             var pendingHandle: Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Handle? = nil
             var instructionError: Fault? = nil
@@ -669,7 +669,7 @@
                     current = child
 
                 case .ref(let target):
-                    if let limit = program.maxDepth, depth >= limit {
+                    if let limit = program.depth.map({ Int(clamping: $0) }), depth >= limit {
                         instructionError = .depthExceeded(limit: limit)
                     } else {
                         depth += 1
