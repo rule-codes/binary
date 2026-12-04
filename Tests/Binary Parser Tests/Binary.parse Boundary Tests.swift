@@ -107,7 +107,7 @@
 
         @Test
         func `recursion past the depth limit faults with that limit`() {
-            let parser: Binary.Machine.Parser<Int> = Binary.Machine.recursive(maxDepth: 3) { builder, nested in
+            let parser: Binary.Machine.Parser<Int> = Binary.Machine.recursive(depth: 3) { builder, nested in
                 Binary.Machine.sequence(
                     Binary.Machine.byte(Byte(bitPattern: 0x28), in: &builder),
                     nested.expression(in: &builder),

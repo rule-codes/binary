@@ -37,6 +37,11 @@
             _readerIndex
         }
 
+        @available(*, deprecated, renamed: "index")
+        public var readerIndex: Ordinal {
+            index
+        }
+
         public var count: Cardinal {
             _count
         }
@@ -67,6 +72,16 @@
             self._count = count
             self._readerIndex = readerIndex
         }
+
+        @available(*, deprecated, renamed: "init(storage:index:)")
+        @inlinable
+        @_lifetime(copy storage)
+        public init(
+            storage: consuming Storage,
+            readerIndex: Ordinal
+        ) throws(Binary.Reader<Storage>.Error) {
+            try self.init(storage: storage, index: readerIndex)
+        }
     }
 
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
@@ -87,6 +102,17 @@
             self._count = count
             self._readerIndex = readerIndex
         }
+
+        @available(*, deprecated, renamed: "init(__unchecked:storage:index:)")
+        @inlinable
+        @_lifetime(copy storage)
+        public init(
+            __unchecked: Void = (),
+            storage: consuming Storage,
+            readerIndex: Ordinal?
+        ) {
+            self.init(__unchecked: (), storage: storage, index: readerIndex)
+        }
     }
 
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
@@ -98,6 +124,12 @@
             let reader = Int(_readerIndex.rawValue)
             let count = Int(_count.rawValue)
             return Cardinal(UInt(count - reader))
+        }
+
+        @available(*, deprecated, renamed: "remaining")
+        @inlinable
+        public var remainingCount: Cardinal {
+            remaining
         }
 
         @inlinable
@@ -159,6 +191,23 @@
             precondition(newIndex >= 0 && newIndex <= count)
             _readerIndex = Ordinal(UInt(newIndex))
         }
+
+        @available(*, deprecated, renamed: "move(by:)")
+        @inlinable
+        public mutating func moveReaderIndex(
+            by offset: Difference
+        ) throws(Binary.Reader<Storage>.Error) {
+            try move(by: offset)
+        }
+
+        @available(*, deprecated, renamed: "move(__unchecked:by:)")
+        @inlinable
+        public mutating func moveReaderIndex(
+            __unchecked: Void = (),
+            by offset: Difference
+        ) {
+            move(__unchecked: (), by: offset)
+        }
     }
 
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
@@ -193,6 +242,23 @@
             precondition(positionValue <= count)
             _readerIndex = position
         }
+
+        @available(*, deprecated, renamed: "move(to:)")
+        @inlinable
+        public mutating func setReaderIndex(
+            to position: Ordinal
+        ) throws(Binary.Reader<Storage>.Error) {
+            try move(to: position)
+        }
+
+        @available(*, deprecated, renamed: "move(__unchecked:to:)")
+        @inlinable
+        public mutating func setReaderIndex(
+            __unchecked: Void = (),
+            to position: Ordinal
+        ) {
+            move(__unchecked: (), to: position)
+        }
     }
 
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
@@ -216,6 +282,15 @@
             }
         }
 
+        @available(*, deprecated, renamed: "bytes")
+        @inlinable
+        public var remainingBytes: Swift::Span<Byte> {
+            @_lifetime(borrow self)
+            borrowing get {
+                bytes
+            }
+        }
+
         @inlinable
         public func withUnsafeBytes<R, E: Swift::Error>(
             _ body: (UnsafeRawBufferPointer) throws(E) -> R
@@ -225,6 +300,14 @@
                 (rawBuffer: UnsafeRawBufferPointer) throws(E) -> R in
                 try unsafe body(rawBuffer)
             }
+        }
+
+        @available(*, deprecated, renamed: "withUnsafeBytes(_:)")
+        @inlinable
+        public func withRemainingBytes<R, E: Swift::Error>(
+            _ body: (UnsafeRawBufferPointer) throws(E) -> R
+        ) throws(E) -> R {
+            try unsafe withUnsafeBytes(body)
         }
     }
 #endif

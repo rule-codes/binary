@@ -23,11 +23,28 @@
             return try body(uint8Buffer.span)
         }
 
+        @available(*, deprecated, renamed: "withSpan(_:_:)")
+        @_disfavoredOverload
+        public static func withSerializedBytes<R, E: Swift::Error>(
+            _ value: Self,
+            _ body: (borrowing Swift::Span<UInt8>) throws(E) -> R
+        ) throws(E) -> R {
+            try withSpan(value, body)
+        }
+
         @_disfavoredOverload
         public func withSpan<R, E: Swift::Error>(
             _ body: (borrowing Swift::Span<UInt8>) throws(E) -> R
         ) throws(E) -> R {
             try Self.withSpan(self, body)
+        }
+
+        @available(*, deprecated, renamed: "withSpan(_:)")
+        @_disfavoredOverload
+        public func withSerializedBytes<R, E: Swift::Error>(
+            _ body: (borrowing Swift::Span<UInt8>) throws(E) -> R
+        ) throws(E) -> R {
+            try withSpan(body)
         }
     }
 

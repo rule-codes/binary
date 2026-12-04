@@ -20,6 +20,13 @@
                 self.count = count
                 self.endianness = endianness
             }
+
+            @available(*, deprecated, message: "rewrite: Variable.init(count: Index<Byte>.Count(Cardinal(UInt($0))), endianness: $1)")
+            @_disfavoredOverload
+            @inlinable
+            public init(count: Int, endianness: Binary.Endianness) {
+                self.init(count: Index<Byte>.Count(Cardinal(UInt(count))), endianness: endianness)
+            }
         }
     }
 

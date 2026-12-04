@@ -32,10 +32,10 @@
 
         @inlinable
         public static func recursive<Output>(
-            maxDepth: Cardinal? = nil,
+            depth: Cardinal? = nil,
             _ build: (inout Builder, Reference<Output>) -> Expression<Output>
         ) -> Parser<Output> {
-            var builder = Builder(maxDepth: maxDepth.map { Int(exactly: $0) ?? .max })
+            var builder = Builder(maxDepth: depth.map { Int(exactly: $0) ?? .max })
 
             let holeID = builder.allocate(.hole)
             let ref = Reference<Output>(node: holeID)
@@ -45,6 +45,15 @@
             builder.inner[holeID] = .ref(root.node)
 
             return Parser(program: builder.build(), root: root.node)
+        }
+
+        @available(*, deprecated, renamed: "recursive(depth:_:)")
+        @inlinable
+        public static func recursive<Output>(
+            maxDepth: Int?,
+            _ build: (inout Builder, Reference<Output>) -> Expression<Output>
+        ) -> Parser<Output> {
+            recursive(depth: maxDepth.map { Cardinal(UInt(clamping: $0)) }, build)
         }
     }
 

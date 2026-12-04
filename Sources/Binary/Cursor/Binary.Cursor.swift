@@ -44,6 +44,16 @@
             }
         }
 
+        @available(*, deprecated, message: "rewrite: self[.reader]")
+        public var readerIndex: Ordinal {
+            self[.reader]
+        }
+
+        @available(*, deprecated, message: "rewrite: self[.writer]")
+        public var writerIndex: Ordinal {
+            self[.writer]
+        }
+
         public var count: Cardinal {
             _count
         }
@@ -89,6 +99,17 @@
             self._readerIndex = readerIndex
             self._writerIndex = writerIndex
         }
+
+        @available(*, deprecated, renamed: "init(storage:reader:writer:)")
+        @inlinable
+        @_lifetime(copy storage)
+        public init(
+            storage: consuming Storage,
+            readerIndex: Ordinal,
+            writerIndex: Ordinal
+        ) throws(Binary.Cursor<Storage>.Error) {
+            try self.init(storage: storage, reader: readerIndex, writer: writerIndex)
+        }
     }
 
     extension Binary.Cursor where Storage: ~Copyable & ~Escapable {
@@ -112,6 +133,18 @@
             self._readerIndex = readerIndex
             self._writerIndex = writerIndex
         }
+
+        @available(*, deprecated, renamed: "init(__unchecked:storage:reader:writer:)")
+        @inlinable
+        @_lifetime(copy storage)
+        public init(
+            __unchecked: Void = (),
+            storage: consuming Storage,
+            readerIndex: Ordinal,
+            writerIndex: Ordinal
+        ) {
+            self.init(__unchecked: (), storage: storage, reader: readerIndex, writer: writerIndex)
+        }
     }
 
     extension Binary.Cursor where Storage: ~Copyable & ~Escapable {
@@ -125,6 +158,12 @@
             return Cardinal(UInt(writer - reader))
         }
 
+        @available(*, deprecated, renamed: "readable")
+        @inlinable
+        public var readableCount: Cardinal {
+            readable
+        }
+
         @inlinable
         /// The number of bytes between the writer and the end of the storage.
         public var writable: Cardinal {
@@ -132,6 +171,12 @@
             let writer = Int(_writerIndex.rawValue)
             let count = Int(_count.rawValue)
             return Cardinal(UInt(count - writer))
+        }
+
+        @available(*, deprecated, renamed: "writable")
+        @inlinable
+        public var writableCount: Cardinal {
+            writable
         }
 
         @inlinable
@@ -191,6 +236,74 @@
             case .reader: _setReader(__unchecked: (), to: position)
             case .writer: _setWriter(__unchecked: (), to: position)
             }
+        }
+
+        @available(*, deprecated, message: "rewrite: move(.reader, by: $0)")
+        @inlinable
+        public mutating func moveReaderIndex(
+            by offset: Difference
+        ) throws(Binary.Cursor<Storage>.Error) {
+            try move(.reader, by: offset)
+        }
+
+        @available(*, deprecated, message: "rewrite: move(__unchecked: $0, .reader, by: $1)")
+        @inlinable
+        public mutating func moveReaderIndex(
+            __unchecked: Void = (),
+            by offset: Difference
+        ) {
+            move(__unchecked: (), .reader, by: offset)
+        }
+
+        @available(*, deprecated, message: "rewrite: move(.writer, by: $0)")
+        @inlinable
+        public mutating func moveWriterIndex(
+            by offset: Difference
+        ) throws(Binary.Cursor<Storage>.Error) {
+            try move(.writer, by: offset)
+        }
+
+        @available(*, deprecated, message: "rewrite: move(__unchecked: $0, .writer, by: $1)")
+        @inlinable
+        public mutating func moveWriterIndex(
+            __unchecked: Void = (),
+            by offset: Difference
+        ) {
+            move(__unchecked: (), .writer, by: offset)
+        }
+
+        @available(*, deprecated, message: "rewrite: move(.reader, to: $0)")
+        @inlinable
+        public mutating func setReaderIndex(
+            to position: Ordinal
+        ) throws(Binary.Cursor<Storage>.Error) {
+            try move(.reader, to: position)
+        }
+
+        @available(*, deprecated, message: "rewrite: move(__unchecked: $0, .reader, to: $1)")
+        @inlinable
+        public mutating func setReaderIndex(
+            __unchecked: Void = (),
+            to position: Ordinal
+        ) {
+            move(__unchecked: (), .reader, to: position)
+        }
+
+        @available(*, deprecated, message: "rewrite: move(.writer, to: $0)")
+        @inlinable
+        public mutating func setWriterIndex(
+            to position: Ordinal
+        ) throws(Binary.Cursor<Storage>.Error) {
+            try move(.writer, to: position)
+        }
+
+        @available(*, deprecated, message: "rewrite: move(__unchecked: $0, .writer, to: $1)")
+        @inlinable
+        public mutating func setWriterIndex(
+            __unchecked: Void = (),
+            to position: Ordinal
+        ) {
+            move(__unchecked: (), .writer, to: position)
         }
     }
 
@@ -387,6 +500,15 @@
             }
         }
 
+        @available(*, deprecated, renamed: "bytes")
+        @inlinable
+        public var readableBytes: Swift::Span<Byte> {
+            @_lifetime(borrow self)
+            borrowing get {
+                bytes
+            }
+        }
+
         @inlinable
         public func withUnsafeBytes<R, E: Swift::Error>(
             _ body: (UnsafeRawBufferPointer) throws(E) -> R
@@ -396,6 +518,14 @@
                 (rawBuffer: UnsafeRawBufferPointer) throws(E) -> R in
                 try unsafe body(rawBuffer)
             }
+        }
+
+        @available(*, deprecated, renamed: "withUnsafeBytes(_:)")
+        @inlinable
+        public func withReadableBytes<R, E: Swift::Error>(
+            _ body: (UnsafeRawBufferPointer) throws(E) -> R
+        ) throws(E) -> R {
+            try unsafe withUnsafeBytes(body)
         }
     }
 #endif

@@ -50,10 +50,25 @@
             return try body(buffer.span)
         }
 
+        @available(*, deprecated, renamed: "withSpan(_:_:)")
+        public static func withSerializedBytes<R, E: Swift::Error>(
+            _ value: Self,
+            _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
+        ) throws(E) -> R {
+            try withSpan(value, body)
+        }
+
         public func withSpan<R, E: Swift::Error>(
             _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
         ) throws(E) -> R {
             try Self.withSpan(self, body)
+        }
+
+        @available(*, deprecated, renamed: "withSpan(_:)")
+        public func withSerializedBytes<R, E: Swift::Error>(
+            _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
+        ) throws(E) -> R {
+            try withSpan(body)
         }
     }
 

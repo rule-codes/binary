@@ -1,4 +1,3 @@
-import Binary
 import Testing
 
 @testable import Binary

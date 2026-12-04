@@ -18,6 +18,12 @@
 
     }
 
+    extension Binary.Machine {
+
+        @available(*, deprecated, renamed: "Machine.Capture.Mode.Unchecked")
+        public typealias Mode = Machine::Machine.Capture.Mode.Unchecked
+    }
+
     extension Binary.Machine.Builder {
         @usableFromInline
         mutating func allocate(

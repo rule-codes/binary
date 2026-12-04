@@ -23,6 +23,16 @@
             return Expression(node: nodeID)
         }
 
+        @available(*, deprecated, message: "rewrite: take(Index<Byte>.Count(Cardinal(UInt($0))), in: $1)")
+        @_disfavoredOverload
+        @inlinable
+        public static func take(
+            _ n: Int,
+            in builder: inout Builder
+        ) -> Expression<[Byte]> {
+            take(Index<Byte>.Count(Cardinal(UInt(n))), in: &builder)
+        }
+
         @inlinable
         public static func skip(
             _ n: Index<Byte>.Count,
@@ -30,6 +40,16 @@
         ) -> Expression<Void> {
             let nodeID = builder.allocate(.leaf(.skip(Int(bitPattern: n))))
             return Expression(node: nodeID)
+        }
+
+        @available(*, deprecated, message: "rewrite: skip(Index<Byte>.Count(Cardinal(UInt($0))), in: $1)")
+        @_disfavoredOverload
+        @inlinable
+        public static func skip(
+            _ n: Int,
+            in builder: inout Builder
+        ) -> Expression<Void> {
+            skip(Index<Byte>.Count(Cardinal(UInt(n))), in: &builder)
         }
 
         @inlinable
@@ -229,6 +249,15 @@
             let nodeID = builder.allocate(node)
             return Binary.Machine.Expression(node: nodeID)
         }
+
+        @available(*, deprecated, renamed: "map(_:in:)")
+        @inlinable
+        public func tryMap<T>(
+            _ transform: @escaping (Output) throws(Binary.Machine.Fault) -> T,
+            in builder: inout Binary.Machine.Builder
+        ) -> Binary.Machine.Expression<T> {
+            map(transform, in: &builder)
+        }
     }
 
     extension Binary.Machine {
@@ -255,6 +284,19 @@
 
         @inlinable
         public static func choice<Output>(
+            _ first: Expression<Output>,
+            _ rest: Expression<Output>...,
+            in builder: inout Builder
+        ) -> Expression<Output> {
+            let nodeIDs = [first.node] + rest.map { $0.node }
+            let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .oneOf(nodeIDs)
+            let nodeID = builder.allocate(node)
+            return Expression(node: nodeID)
+        }
+
+        @available(*, deprecated, renamed: "choice(_:_:in:)")
+        @inlinable
+        public static func oneOf<Output>(
             _ first: Expression<Output>,
             _ rest: Expression<Output>...,
             in builder: inout Builder
