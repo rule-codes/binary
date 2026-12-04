@@ -1,8 +1,8 @@
 #if Parser
-    import Binary_Test_Support
+    import Binary
     import Testing
 
-    @testable import Binary_Parseable
+    @testable import Binary_Parser
 
     @Suite
     struct `Binary.Parseable Tests` {

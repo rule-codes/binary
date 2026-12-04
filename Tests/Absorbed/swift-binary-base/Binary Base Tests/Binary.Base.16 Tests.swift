@@ -1,6 +1,5 @@
 #if Base
     import Binary
-    import Binary_Base_Test_Support
     import Byte
     import Testing
 

@@ -1,6 +1,5 @@
 #if Serializer
     import Binary
-    import Binary_Serializer_Test_Support
     import Testing
 
     @Suite

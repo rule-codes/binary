@@ -13,28 +13,7 @@ let package = Package(
     ],
     products: [
         .library(name: "Binary", targets: ["Binary"]),
-
-        .library(name: "Binary Foundation Integration", targets: ["Binary Foundation Integration"]),
-        .library(name: "Binary Test Support", targets: ["Binary Test Support"]),
-        .library(name: "Binary Base Test Support", targets: ["Binary Base Test Support"]),
-        .library(
-            name: "Binary LEB128 Parser Test Support",
-            targets: ["Binary LEB128 Parser Test Support"]
-        ),
-        .library(name: "Binary LEB128 Test Support", targets: ["Binary LEB128 Test Support"]),
-        .library(
-            name: "Binary Serializer Test Support",
-            targets: ["Binary Serializer Test Support"]
-        ),
-
-        .library(name: "Binary Cursor Test Support", targets: ["Binary Cursor Test Support"]),
-        .library(name: "Binary Machine", targets: ["Binary Machine"]),
-        .library(name: "Binary Borrowed", targets: ["Binary Borrowed"]),
-        .library(name: "Binary Parse", targets: ["Binary Parse"]),
-        .library(name: "Binary Parseable", targets: ["Binary Parseable"]),
-        .library(name: "Binary Integer", targets: ["Binary Integer"]),
         .library(name: "Binary Parser", targets: ["Binary Parser"]),
-        .library(name: "Binary Parser Test Support", targets: ["Binary Parser Test Support"]),
     ],
     traits: [
         .trait(name: "Base", description: "Absorbed Base integration"),
@@ -60,7 +39,11 @@ let package = Package(
         .package(
             url: "https://github.com/rule-codes/parser",
             branch: "main",
-            traits: [.trait(name: "IteratorLeaves", condition: .when(traits: ["Parser"])), .trait(name: "Either", condition: .when(traits: ["Parser"])), .trait(name: "Iterator", condition: .when(traits: ["Parser"]))]
+            traits: [
+                .trait(name: "IteratorLeaves", condition: .when(traits: ["Parser"])),
+                .trait(name: "Either", condition: .when(traits: ["Parser"])),
+                .trait(name: "Iterator", condition: .when(traits: ["Parser"])),
+            ]
         ),
         .package(url: "https://github.com/rule-codes/property", branch: "main"),
         .package(url: "https://github.com/rule-codes/serializer", branch: "main"),
@@ -71,7 +54,11 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/difference", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
-        .package(url: "https://github.com/rule-codes/span", branch: "main", traits: [.trait(name: "Iterator", condition: .when(traits: ["Parser"]))]),
+        .package(
+            url: "https://github.com/rule-codes/span",
+            branch: "main",
+            traits: [.trait(name: "Iterator", condition: .when(traits: ["Parser"]))]
+        ),
         .package(url: "https://github.com/rule-codes/graph", branch: "main"),
         .package(url: "https://github.com/rule-codes/machine", branch: "main"),
         .package(url: "https://github.com/rule-codes/vector", branch: "main"),
@@ -81,7 +68,10 @@ let package = Package(
         .package(
             url: "https://github.com/rule-codes/buffer",
             branch: "main",
-            traits: [.trait(name: "Linear", condition: .when(traits: ["Parser"])), .trait(name: "Shared", condition: .when(traits: ["Parser"]))]
+            traits: [
+                .trait(name: "Linear", condition: .when(traits: ["Parser"])),
+                .trait(name: "Shared", condition: .when(traits: ["Parser"])),
+            ]
         ),
     ],
     targets: [
@@ -103,26 +93,32 @@ let package = Package(
             ],
             path: "Sources/Binary"
         ),
+        .target(
+            name: "Binary Parser",
+            dependencies: [
+                .target(name: "Binary"),
+                .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Buffer Shared", package: "buffer"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Checkpoint", package: "checkpoint"),
+                .product(name: "Cursor", package: "cursor"),
+                .product(name: "Either", package: "either"),
+                .product(name: "Graph", package: "graph"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Machine", package: "machine"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Parser", package: "parser"),
+                .product(name: "Span", package: "span"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Vector", package: "vector"),
+            ]
+        ),
 
-        .target(
-            name: "Binary Foundation Integration",
-            dependencies: [
-                .target(name: "Binary")
-            ],
-            path: "Sources/Binary Foundation Integration"
-        ),
-        .target(
-            name: "Binary Test Support",
-            dependencies: [
-                .target(name: "Binary")
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Binary Tests",
             dependencies: [
                 .target(name: "Binary"),
-                .target(name: "Binary Test Support"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Tagged", package: "tagged"),
@@ -132,15 +128,10 @@ let package = Package(
         .testTarget(
             name: "Absorbed swift-binary-base Binary Base Tests",
             dependencies: [
-                .target(name: "Binary"), .target(name: "Binary Base Test Support"),
+                .target(name: "Binary"),
                 .product(name: "Byte", package: "byte"),
             ],
             path: "Tests/Absorbed/swift-binary-base/Binary Base Tests"
-        ),
-        .target(
-            name: "Binary Base Test Support",
-            dependencies: [.target(name: "Binary")],
-            path: "Tests/Absorbed/swift-binary-base/Support"
         ),
         .testTarget(
             name: "Absorbed swift-binary-byte Binary Byte Tests",
@@ -150,7 +141,7 @@ let package = Package(
         .testTarget(
             name: "Absorbed swift-binary-leb128 Binary LEB128 Parser Tests",
             dependencies: [
-                .target(name: "Binary"), .target(name: "Binary LEB128 Parser Test Support"),
+                .target(name: "Binary"),
                 .product(name: "Byte", package: "byte"),
             ],
             path: "Tests/Absorbed/swift-binary-leb128/Binary LEB128 Parser Tests"
@@ -158,159 +149,38 @@ let package = Package(
         .testTarget(
             name: "Absorbed swift-binary-leb128 Binary LEB128 Tests",
             dependencies: [
-                .target(name: "Binary"), .target(name: "Binary LEB128 Test Support"),
+                .target(name: "Binary"),
                 .product(name: "Byte", package: "byte"),
             ],
             path: "Tests/Absorbed/swift-binary-leb128/Binary LEB128 Tests"
         ),
-        .target(
-            name: "Binary LEB128 Parser Test Support",
-            dependencies: [.target(name: "Binary")],
-            path: "Tests/Absorbed/swift-binary-leb128/Parser Support"
-        ),
-        .target(
-            name: "Binary LEB128 Test Support",
-            dependencies: [.target(name: "Binary")],
-            path: "Tests/Absorbed/swift-binary-leb128/Support"
-        ),
         .testTarget(
             name: "Absorbed swift-binary-serializer Binary Serializer Tests",
             dependencies: [
-                .target(name: "Binary"), .target(name: "Binary Serializer Test Support"),
+                .target(name: "Binary"),
                 .product(name: "Byte", package: "byte"),
             ],
             path: "Tests/Absorbed/swift-binary-serializer/Binary Serializer Tests"
-        ),
-        .target(
-            name: "Binary Serializer Test Support",
-            dependencies: [.target(name: "Binary")],
-            path: "Tests/Absorbed/swift-binary-serializer/Support"
-        ),
-
-        .target(
-            name: "Binary Cursor Test Support",
-            dependencies: [
-                .target(name: "Binary", condition: .when(traits: ["Cursor"])),
-                .target(name: "Binary Test Support", condition: .when(traits: ["Cursor"])),
-            ],
-            path: "Tests/Decision Binary Cursor/Support"
         ),
         .testTarget(
             name: "Decision Binary Cursor Tests",
             dependencies: [
                 .target(name: "Binary", condition: .when(traits: ["Cursor"])),
-                .target(name: "Binary Cursor Test Support", condition: .when(traits: ["Cursor"])),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Span", package: "span"),
             ],
             path: "Tests/Decision Binary Cursor/Binary Cursor Tests"
         ),
-        .target(
-            name: "Binary Machine",
-            dependencies: [
-                .product(name: "Index", package: "index"),
-                .target(name: "Binary"),
-                .product(name: "Graph", package: "graph"),
-                .product(name: "Machine", package: "machine"),
-                .product(name: "Vector", package: "vector"),
-                .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Buffer Shared", package: "buffer"),
-                .product(name: "Byte", package: "byte"),
-                .product(name: "Cursor", package: "cursor"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Parser", package: "parser"),
-                .product(name: "Checkpoint", package: "checkpoint"),
-            ]
-        ),
-        .target(
-            name: "Binary Borrowed",
-            dependencies: [
-                .target(name: "Binary"),
-                .target(name: "Binary Machine"),
-                .product(name: "Vector", package: "vector"),
-                .product(name: "Span", package: "span"),
-                .product(name: "Byte", package: "byte"),
-                .product(name: "Cursor", package: "cursor"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Parser", package: "parser"),
-                .product(name: "Checkpoint", package: "checkpoint"),
-            ]
-        ),
-        .target(
-            name: "Binary Parse",
-            dependencies: [
-                .target(name: "Binary"),
-                .product(name: "Either", package: "either"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Byte", package: "byte"),
-                .product(name: "Cursor", package: "cursor"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Parser", package: "parser"),
-                .product(name: "Checkpoint", package: "checkpoint"),
-            ]
-        ),
-        .target(
-            name: "Binary Parseable",
-            dependencies: [
-                .product(name: "Tagged", package: "tagged"),
-                .target(name: "Binary"),
-                .target(name: "Binary Parse"),
-                .product(name: "Byte", package: "byte"),
-                .product(name: "Cursor", package: "cursor"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Parser", package: "parser"),
-                .product(name: "Checkpoint", package: "checkpoint"),
-            ]
-        ),
-        .target(
-            name: "Binary Integer",
-            dependencies: [
-                .target(name: "Binary"),
-                .target(name: "Binary Parse"),
-                .product(name: "Parser", package: "parser"),
-                .product(name: "Cursor", package: "cursor"),
-                .product(name: "Checkpoint", package: "checkpoint"),
-            ]
-        ),
-        .target(
-            name: "Binary Parser",
-            dependencies: [
-                .target(name: "Binary"),
-                .target(name: "Binary Machine"),
-                .target(name: "Binary Borrowed"),
-                .target(name: "Binary Parse"),
-                .target(name: "Binary Parseable"),
-                .target(name: "Binary Integer"),
-                .product(name: "Parser", package: "parser"),
-                .product(name: "Cursor", package: "cursor"),
-                .product(name: "Checkpoint", package: "checkpoint"),
-            ]
-        ),
-        .target(
-            name: "Binary Parser Test Support",
+        .testTarget(
+            name: "Binary Parser Tests",
             dependencies: [
                 .target(name: "Binary Parser"),
-                .target(name: "Binary Parseable"),
-                .target(name: "Binary Test Support"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Index Test Support", package: "index"),
-            ],
-            path: "Tests/Binary Parser Test Support"
-        ),
-        .testTarget(
-            name: "Binary Borrowed Tests",
-            dependencies: [
-                .product(name: "Span", package: "span"),
                 .product(name: "Index", package: "index"),
-                .product(name: "Byte", package: "byte"),
-                .target(name: "Binary Parser Test Support"),
-                .target(name: "Binary Machine"),
+                .product(name: "Index Test Support", package: "index"),
                 .product(name: "Machine", package: "machine"),
+                .product(name: "Span", package: "span"),
             ]
         ),
     ],

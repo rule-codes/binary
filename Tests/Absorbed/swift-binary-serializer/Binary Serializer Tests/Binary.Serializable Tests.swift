@@ -1,5 +1,4 @@
 #if Serializer
-    import Binary_Serializer_Test_Support
     import Binary
     import Byte
     import Testing

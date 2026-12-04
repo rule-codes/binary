@@ -1,5 +1,5 @@
 #if Parser
-    import Binary_Parseable
+    import Binary_Parser
     import Testing
 
     private struct Word: RawRepresentable, Binary.Parseable {

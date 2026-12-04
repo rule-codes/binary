@@ -1,6 +1,6 @@
 #if Cursor
     import Difference
-    import Binary_Cursor_Test_Support
+    import Binary
     import Byte
     import Span
     import Testing

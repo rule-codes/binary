@@ -1,6 +1,5 @@
 #if Parser
     public import Binary
-    public import Binary_Parse
 
     extension Swift.Array: Binary.Parseable where Element == Byte {
 

@@ -1,6 +1,5 @@
 #if LEB128
     import Binary
-    import Binary_LEB128_Test_Support
     import Byte
     import Testing
 

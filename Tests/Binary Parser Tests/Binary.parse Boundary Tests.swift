@@ -1,11 +1,10 @@
 #if Parser
-    import Binary_Parser_Test_Support
+    import Binary
     import Byte
     import Machine
     import Span
     import Testing
 
-    @testable import Binary_Machine
     @testable import Binary_Parser
 
     private func bytes(_ values: UInt8...) -> [Byte] {

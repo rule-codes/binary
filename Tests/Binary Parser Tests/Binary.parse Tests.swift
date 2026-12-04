@@ -1,5 +1,5 @@
 #if Parser
-    import Binary_Parser_Test_Support
+    import Binary
     import Byte
     import Index
     import Span
