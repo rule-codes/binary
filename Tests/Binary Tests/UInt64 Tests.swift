@@ -3,8 +3,6 @@ import Binary_Test_Support
 import Byte
 import Testing
 
-@testable import Binary
-
 enum `UInt64 Tests` {}
 
 extension `UInt64 Tests` {

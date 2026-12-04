@@ -3,8 +3,6 @@ import Binary_Test_Support
 import Byte
 import Testing
 
-@testable import Binary
-
 enum `FixedWidthInteger+Binary Tests` {}
 
 extension `FixedWidthInteger+Binary Tests` {

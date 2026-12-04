@@ -3,8 +3,6 @@ import Binary_Test_Support
 import Byte
 import Testing
 
-@testable import Binary
-
 enum `Int16 Tests` {}
 
 extension `Int16 Tests` {

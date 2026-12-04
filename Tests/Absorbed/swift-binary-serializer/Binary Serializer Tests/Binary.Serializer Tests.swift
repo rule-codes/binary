@@ -3,8 +3,6 @@
     import Binary_Serializer_Test_Support
     import Testing
 
-    @testable import Binary
-
     @Suite
     struct `Binary.Serializer Tests` {
         @Suite struct Unit {}

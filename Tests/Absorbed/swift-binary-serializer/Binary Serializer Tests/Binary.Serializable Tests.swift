@@ -4,8 +4,6 @@
     import Byte
     import Testing
 
-    @testable import Binary
-
     private struct Greeting: Binary.Serializable {
         let name: String
     }
