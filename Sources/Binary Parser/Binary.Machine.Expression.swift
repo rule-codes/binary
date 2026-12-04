@@ -7,10 +7,10 @@
     extension Binary.Machine {
         public struct Expression<Output> {
             @usableFromInline
-            let node: Node.ID
+            let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID
 
             @usableFromInline
-            init(node: Node.ID) {
+            init(node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID) {
                 self.node = node
             }
         }

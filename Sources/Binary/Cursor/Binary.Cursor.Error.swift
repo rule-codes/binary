@@ -3,9 +3,9 @@
 
         case invariant(reader: Int, writer: Int)
 
-        case bounds(Field, value: Int, lower: Int, upper: Int)
+        case bounds(__BinaryCursorField, value: Int, lower: Int, upper: Int)
 
-        case overflow(Field)
+        case overflow(__BinaryCursorField)
     }
 
     extension Binary.Cursor where Storage: ~Copyable & ~Escapable {

@@ -21,33 +21,15 @@
         }
 
         public func callAsFunction(_ value: UInt64) -> String {
-            callAsFunction(value, alphabet: Self.standardAlphabet)
+            callAsFunction(value, alphabet: Binary.Base.`62`.Alphabet.standard.bytes)
         }
 
         public func gmp(_ value: UInt64) -> String {
-            callAsFunction(value, alphabet: Self.gmpAlphabet)
+            callAsFunction(value, alphabet: Binary.Base.`62`.Alphabet.gmp.bytes)
         }
 
         public func inverted(_ value: UInt64) -> String {
-            callAsFunction(value, alphabet: Self.invertedAlphabet)
-        }
-
-        public static var standardAlphabet: [Byte] {
-            "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".utf8.map(
-                Byte.init(bitPattern:)
-            )
-        }
-
-        public static var gmpAlphabet: [Byte] {
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".utf8.map(
-                Byte.init(bitPattern:)
-            )
-        }
-
-        public static var invertedAlphabet: [Byte] {
-            "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".utf8.map(
-                Byte.init(bitPattern:)
-            )
+            callAsFunction(value, alphabet: Binary.Base.`62`.Alphabet.inverted.bytes)
         }
     }
 #endif

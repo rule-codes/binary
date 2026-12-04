@@ -6,11 +6,9 @@
 
     extension Binary.Machine {
 
-        public typealias Mode = Machine::Machine.Capture.Mode.Unchecked
-
         public struct Builder: ~Copyable {
             @usableFromInline
-            var inner: Machine::Machine.Builder<Instruction, Fault, Mode>
+            var inner: Machine::Machine.Builder<Instruction, Fault, Machine::Machine.Capture.Mode.Unchecked>
 
             @usableFromInline
             init(maxDepth: Int? = nil) {
@@ -22,18 +20,20 @@
 
     extension Binary.Machine.Builder {
         @usableFromInline
-        mutating func allocate(_ node: Binary.Machine.Node) -> Binary.Machine.Node.ID {
+        mutating func allocate(
+            _ node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>
+        ) -> Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID {
             inner.allocate(node)
         }
 
         @usableFromInline
-        var captures: Machine::Machine.Capture.Store<Binary.Machine.Mode> {
+        var captures: Machine::Machine.Capture.Store<Machine::Machine.Capture.Mode.Unchecked> {
             get { inner.captures }
             _modify { yield &inner.captures }
         }
 
         @usableFromInline
-        consuming func build() -> Binary.Machine.Program {
+        consuming func build() -> Machine::Machine.Program<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> {
             inner.build()
         }
 
@@ -41,8 +41,7 @@
         public mutating func embed<Output>(
             _ parser: Binary.Machine.Parser<Output>
         ) -> Binary.Machine.Expression<Output> {
-            let node = Binary.Machine.Node.leaf(.embedded(parser.program, root: parser.root))
-            return Binary.Machine.Expression(node: inner.allocate(node))
+            return Binary.Machine.Expression(node: inner.allocate(.leaf(.embedded(parser.program, root: parser.root))))
         }
     }
 #endif

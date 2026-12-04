@@ -23,8 +23,8 @@
             ]
             let reader = Binary.Reader(storage: bytes.span)
 
-            let readerIndex = reader.readerIndex
-            let remaining = reader.remainingCount
+            let readerIndex = reader.index
+            let remaining = reader.remaining
             #expect(readerIndex == 0)
             #expect(remaining == 5)
         }
@@ -37,10 +37,10 @@
                 Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
                 Byte(bitPattern: 5),
             ]
-            let reader = try Binary.Reader(storage: bytes.span, readerIndex: 2)
+            let reader = try Binary.Reader(storage: bytes.span, index: 2)
 
-            let readerIndex = reader.readerIndex
-            let remaining = reader.remainingCount
+            let readerIndex = reader.index
+            let remaining = reader.remaining
             #expect(readerIndex == 2)
             #expect(remaining == 3)
         }
@@ -52,16 +52,16 @@
                 Byte(bitPattern: 5),
             ]
 
-            let reader = Binary.Reader(__unchecked: (), storage: bytes.span, readerIndex: 2)
+            let reader = Binary.Reader(__unchecked: (), storage: bytes.span, index: 2)
 
-            let readerIndex = reader.readerIndex
-            let remaining = reader.remainingCount
+            let readerIndex = reader.index
+            let remaining = reader.remaining
             #expect(readerIndex == 2)
             #expect(remaining == 3)
         }
 
         @Test
-        func `moveReaderIndex advances reader by offset`() throws(Binary.Reader<Swift::Span<Byte>>
+        func `move reader by advances reader by offset`() throws(Binary.Reader<Swift::Span<Byte>>
             .Error)
         {
             let bytes: [Byte] = [
@@ -70,45 +70,45 @@
             ]
             var reader = Binary.Reader(storage: bytes.span)
 
-            try reader.moveReaderIndex(by: Difference(3))
-            let readerIndex = reader.readerIndex
-            let remaining = reader.remainingCount
+            try reader.move(by: Difference(3))
+            let readerIndex = reader.index
+            let remaining = reader.remaining
             #expect(readerIndex == 3)
             #expect(remaining == 2)
         }
 
         @Test
-        func `moveReaderIndex allows negative offset for rewind`() throws(Binary.Reader<
+        func `move reader by allows negative offset for rewind`() throws(Binary.Reader<
             Swift::Span<Byte>
         >.Error) {
             let bytes: [Byte] = [
                 Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
                 Byte(bitPattern: 5),
             ]
-            var reader = try Binary.Reader(storage: bytes.span, readerIndex: 3)
+            var reader = try Binary.Reader(storage: bytes.span, index: 3)
 
-            try reader.moveReaderIndex(by: Difference(-2))
-            let readerIndex = reader.readerIndex
-            let remaining = reader.remainingCount
+            try reader.move(by: Difference(-2))
+            let readerIndex = reader.index
+            let remaining = reader.remaining
             #expect(readerIndex == 1)
             #expect(remaining == 4)
         }
 
         @Test
-        func `moveReaderIndex unchecked advances reader`() {
+        func `move reader by unchecked advances reader`() {
             let bytes: [Byte] = [
                 Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
                 Byte(bitPattern: 5),
             ]
             var reader = Binary.Reader(storage: bytes.span)
 
-            reader.moveReaderIndex(__unchecked: (), by: Difference(3))
-            let readerIndex = reader.readerIndex
+            reader.move(__unchecked: (), by: Difference(3))
+            let readerIndex = reader.index
             #expect(readerIndex == 3)
         }
 
         @Test
-        func `setReaderIndex sets absolute position`() throws(Binary.Reader<Swift::Span<Byte>>
+        func `move reader to sets absolute position`() throws(Binary.Reader<Swift::Span<Byte>>
             .Error)
         {
             let bytes: [Byte] = [
@@ -117,23 +117,23 @@
             ]
             var reader = Binary.Reader(storage: bytes.span)
 
-            try reader.setReaderIndex(to: 4)
-            let readerIndex = reader.readerIndex
-            let remaining = reader.remainingCount
+            try reader.move(to: 4)
+            let readerIndex = reader.index
+            let remaining = reader.remaining
             #expect(readerIndex == 4)
             #expect(remaining == 1)
         }
 
         @Test
-        func `setReaderIndex unchecked sets position`() {
+        func `move reader to unchecked sets position`() {
             let bytes: [Byte] = [
                 Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
                 Byte(bitPattern: 5),
             ]
             var reader = Binary.Reader(storage: bytes.span)
 
-            reader.setReaderIndex(__unchecked: (), to: 4)
-            let readerIndex = reader.readerIndex
+            reader.move(__unchecked: (), to: 4)
+            let readerIndex = reader.index
             #expect(readerIndex == 4)
         }
 
@@ -143,11 +143,11 @@
                 Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
                 Byte(bitPattern: 5),
             ]
-            var reader = try Binary.Reader(storage: bytes.span, readerIndex: 3)
+            var reader = try Binary.Reader(storage: bytes.span, index: 3)
 
             reader.reset()
-            let readerIndex = reader.readerIndex
-            let remaining = reader.remainingCount
+            let readerIndex = reader.index
+            let remaining = reader.remaining
             #expect(readerIndex == 0)
             #expect(remaining == 5)
         }
@@ -164,7 +164,7 @@
         @Test
         func `hasRemaining returns false at end`() throws(Binary.Reader<Swift::Span<Byte>>.Error) {
             let bytes: [Byte] = [Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3)]
-            let reader = try Binary.Reader(storage: bytes.span, readerIndex: 3)
+            let reader = try Binary.Reader(storage: bytes.span, index: 3)
 
             let hasRemaining = reader.hasRemaining
             #expect(hasRemaining == false)
@@ -173,7 +173,7 @@
         @Test
         func `isAtEnd returns true at end`() throws(Binary.Reader<Swift::Span<Byte>>.Error) {
             let bytes: [Byte] = [Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3)]
-            let reader = try Binary.Reader(storage: bytes.span, readerIndex: 3)
+            let reader = try Binary.Reader(storage: bytes.span, index: 3)
 
             let isAtEnd = reader.isAtEnd
             #expect(isAtEnd == true)
@@ -189,16 +189,16 @@
         }
 
         @Test
-        func `withRemainingBytes provides correct slice`() throws(Binary.Reader<Swift::Span<Byte>>
+        func `withUnsafeBytes provides correct slice`() throws(Binary.Reader<Swift::Span<Byte>>
             .Error)
         {
             let bytes: [Byte] = [
                 Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
                 Byte(bitPattern: 5),
             ]
-            let reader = try Binary.Reader(storage: bytes.span, readerIndex: 2)
+            let reader = try Binary.Reader(storage: bytes.span, index: 2)
 
-            unsafe reader.withRemainingBytes { ptr in
+            unsafe reader.withUnsafeBytes { ptr in
 
                 let count = ptr.count
                 let byte0 = unsafe ptr[0]
@@ -212,13 +212,13 @@
         }
 
         @Test
-        func `withRemainingBytes returns empty for exhausted reader`() throws(Binary.Reader<
+        func `withUnsafeBytes returns empty for exhausted reader`() throws(Binary.Reader<
             Swift::Span<Byte>
         >.Error) {
             let bytes: [Byte] = [Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3)]
-            let reader = try Binary.Reader(storage: bytes.span, readerIndex: 3)
+            let reader = try Binary.Reader(storage: bytes.span, index: 3)
 
-            unsafe reader.withRemainingBytes { ptr in
+            unsafe reader.withUnsafeBytes { ptr in
 
                 let count = ptr.count
                 #expect(count == 0)
@@ -240,12 +240,12 @@
     extension `Binary.Reader Tests`.`Edge Case` {
 
         @Test
-        func `moveReaderIndex throws on out of bounds`() {
+        func `move reader by throws on out of bounds`() {
             let bytes: [Byte] = [Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3)]
             var reader = Binary.Reader(storage: bytes.span)
 
             do throws(Binary.Reader<Swift::Span<Byte>>.Error) {
-                try reader.moveReaderIndex(by: Difference(10))
+                try reader.move(by: Difference(10))
                 Issue.record("expected Binary.Reader.Error.bounds")
             } catch {
 
@@ -253,12 +253,12 @@
         }
 
         @Test
-        func `setReaderIndex throws on out of bounds`() {
+        func `move reader to throws on out of bounds`() {
             let bytes: [Byte] = [Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3)]
             var reader = Binary.Reader(storage: bytes.span)
 
             do throws(Binary.Reader<Swift::Span<Byte>>.Error) {
-                try reader.setReaderIndex(to: 10)
+                try reader.move(to: 10)
                 Issue.record("expected Binary.Reader.Error.bounds")
             } catch {
 
@@ -266,14 +266,14 @@
         }
 
         @Test
-        func `withRemainingBytes propagates typed error`() {
+        func `withUnsafeBytes propagates typed error`() {
             enum Fault: Swift::Error { case expected }
 
             let bytes: [Byte] = [Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3)]
             let reader = Binary.Reader(storage: bytes.span)
 
             do throws(Fault) {
-                try unsafe reader.withRemainingBytes { (_: UnsafeRawBufferPointer) throws(Fault) in
+                try unsafe reader.withUnsafeBytes { (_: UnsafeRawBufferPointer) throws(Fault) in
                     throw Fault.expected
                 }
                 Issue.record("expected Fault.expected")

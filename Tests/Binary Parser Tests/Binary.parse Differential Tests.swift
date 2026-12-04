@@ -12,7 +12,7 @@
 
     private func alternatives() -> Binary.Machine.Parser<[Byte]> {
         Binary.Machine.build { builder in
-            Binary.Machine.oneOf(
+            Binary.Machine.choice(
                 Binary.Machine.bytes(bytes(0x01, 0x02), in: &builder),
                 Binary.Machine.bytes(bytes(0x01), in: &builder),
                 in: &builder
@@ -27,7 +27,7 @@
 
     private func borrowed(_ encoded: [Byte]) -> Outcome {
         do throws(Binary.Machine.Fault) {
-            let prefix = try encoded.span.parsePrefix(alternatives())
+            let prefix = try encoded.span.parse(prefix: alternatives())
             return Outcome(result: .success(prefix.value), consumed: Int(bitPattern: prefix.count.cardinal.rawValue))
         } catch {
             return Outcome(result: .failure(error), consumed: 0)

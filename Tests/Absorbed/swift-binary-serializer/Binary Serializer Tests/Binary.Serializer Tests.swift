@@ -19,7 +19,7 @@
                 buffer.append(Byte(bitPattern: UInt8(truncatingIfNeeded: value >> 8)))
             }
 
-            let bytes = serializer.serializeToArray(0x1234)
+            let bytes = serializer.serialize(0x1234)
             #expect(bytes == [Byte(bitPattern: 0x34), Byte(bitPattern: 0x12)])
         }
 
@@ -30,35 +30,35 @@
             }
 
             var buffer: [Byte] = [Byte(bitPattern: 0xAA)]
-            serializer.serializeAppending(0x42, to: &buffer)
+            serializer.serialize(0x42, into: &buffer)
             #expect(buffer == [Byte(bitPattern: 0xAA), Byte(bitPattern: 0x42)])
         }
 
         @Test
         func `UInt8 serializer writes one byte`() {
             let serializer = UInt8.serializer(endianness: .big)
-            let bytes = serializer.serializeToArray(0x42)
+            let bytes = serializer.serialize(0x42)
             #expect(bytes == [Byte(bitPattern: 0x42)])
         }
 
         @Test
         func `UInt16 little-endian serializer writes low byte first`() {
             let serializer = UInt16.serializer(endianness: .little)
-            let bytes = serializer.serializeToArray(0x1234)
+            let bytes = serializer.serialize(0x1234)
             #expect(bytes == [Byte(bitPattern: 0x34), Byte(bitPattern: 0x12)])
         }
 
         @Test
         func `UInt16 big-endian serializer writes high byte first`() {
             let serializer = UInt16.serializer(endianness: .big)
-            let bytes = serializer.serializeToArray(0x1234)
+            let bytes = serializer.serialize(0x1234)
             #expect(bytes == [Byte(bitPattern: 0x12), Byte(bitPattern: 0x34)])
         }
 
         @Test
         func `UInt32 little-endian serializer writes 4 bytes low-first`() {
             let serializer = UInt32.serializer(endianness: .little)
-            let bytes = serializer.serializeToArray(0x1234_5678)
+            let bytes = serializer.serialize(0x1234_5678)
             #expect(
                 bytes == [
                     Byte(bitPattern: 0x78), Byte(bitPattern: 0x56), Byte(bitPattern: 0x34),
@@ -70,7 +70,7 @@
         @Test
         func `UInt64 big-endian serializer writes 8 bytes high-first`() {
             let serializer = UInt64.serializer(endianness: .big)
-            let bytes = serializer.serializeToArray(0x0102_0304_0506_0708)
+            let bytes = serializer.serialize(0x0102_0304_0506_0708)
             #expect(
                 bytes == [
                     Byte(bitPattern: 0x01), Byte(bitPattern: 0x02), Byte(bitPattern: 0x03),
@@ -84,7 +84,7 @@
         @Test
         func `Int8 serializer writes sign-extended byte`() {
             let serializer = Int8.serializer(endianness: .big)
-            let bytes = serializer.serializeToArray(-1)
+            let bytes = serializer.serialize(-1)
             #expect(bytes == [Byte(bitPattern: 0xFF)])
         }
     }
@@ -94,14 +94,14 @@
         @Test
         func `serializing UInt16 zero produces two zero bytes`() {
             let serializer = UInt16.serializer(endianness: .little)
-            let bytes = serializer.serializeToArray(0)
+            let bytes = serializer.serialize(0)
             #expect(bytes == [Byte(bitPattern: 0x00), Byte(bitPattern: 0x00)])
         }
 
         @Test
         func `serializing UInt16 max big-endian produces two FF bytes`() {
             let serializer = UInt16.serializer(endianness: .big)
-            let bytes = serializer.serializeToArray(UInt16.max)
+            let bytes = serializer.serialize(UInt16.max)
             #expect(bytes == [Byte(bitPattern: 0xFF), Byte(bitPattern: 0xFF)])
         }
     }
@@ -114,8 +114,8 @@
             let u32 = UInt32.serializer(endianness: .big)
 
             var buffer: [Byte] = []
-            u16.serializeAppending(0x1234, to: &buffer)
-            u32.serializeAppending(0xCAFE_BABE, to: &buffer)
+            u16.serialize(0x1234, into: &buffer)
+            u32.serialize(0xCAFE_BABE, into: &buffer)
 
             #expect(
                 buffer == [
@@ -131,7 +131,7 @@
         @Suite struct `Explicit raw value serialization` {
             @Test func `string backed values use the selected binary representation`() {
                 #expect(
-                    Binary.Serializer<RawCommand>.rawValue.serializeToArray(.ok).map(\.bitPattern) == [
+                    Binary.Serializer<RawCommand>.rawValue.serialize(.ok).map(\.bitPattern) == [
                         79, 75,
                     ]
                 )
@@ -139,12 +139,12 @@
             @Test func `integer backed values select endianness explicitly`() {
                 let value = RawNumber(rawValue: 0x1234)
                 #expect(
-                    Binary.Serializer<RawNumber>.rawValue(endianness: .big).serializeToArray(value).map(
+                    Binary.Serializer<RawNumber>.rawValue(endianness: .big).serialize(value).map(
                         \.bitPattern
                     ) == [0x12, 0x34]
                 )
                 #expect(
-                    Binary.Serializer<RawNumber>.rawValue(endianness: .little).serializeToArray(value)
+                    Binary.Serializer<RawNumber>.rawValue(endianness: .little).serialize(value)
                         .map(\.bitPattern) == [0x34, 0x12]
                 )
             }

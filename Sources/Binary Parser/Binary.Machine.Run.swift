@@ -39,8 +39,8 @@
 
         @usableFromInline
         static func run<Input: Cursor.`Protocol` & Swift::Collection, Output>(
-            program: Program,
-            root: Node.ID,
+            program: Machine::Machine.Program<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>,
+            root: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID,
             input: inout Input,
             as outputType: Output.Type
         ) throws(Fault) -> Output where Input.Element == Byte, Input.Failure == Never {
@@ -48,22 +48,19 @@
         }
 
         static func evaluate<Input: Cursor.`Protocol` & Swift::Collection>(
-            program: Program,
-            root: Node.ID,
+            program: Machine::Machine.Program<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>,
+            root: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID,
             input: inout Input
-        ) throws(Fault) -> Value where Input.Element == Byte, Input.Failure == Never {
-            typealias Frame = Binary.Machine.Frame<Input.Checkpoint>
-            typealias Value = Binary.Machine.Value
-            typealias Node = Binary.Machine.Node
+        ) throws(Fault) -> Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked> where Input.Element == Byte, Input.Failure == Never {
 
             let stackCapacity = (program.maxDepth ?? 10_000) * 4
-            var frames: [Frame] = []
+            var frames: [Binary.Machine.Frame<Input.Checkpoint>] = []
             frames.reserveCapacity(stackCapacity)
 
             var current = root
-            var arena = Value.Arena(capacity: stackCapacity * 2)
+            var arena = Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Arena(capacity: stackCapacity * 2)
             var depth = 0
-            var pendingHandle: Value.Handle? = nil
+            var pendingHandle: Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Handle? = nil
             var instructionError: Fault? = nil
 
             interpreterLoop: while true {
@@ -112,7 +109,7 @@
 
                     case .many(let child, let savedCheckpoint, var resultHandles, let finalize):
                         guard advanced(&input, since: savedCheckpoint) else {
-                            var results: [Value] = []
+                            var results: [Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>] = []
                             results.reserveCapacity(resultHandles.count)
                             for h in resultHandles { results.append(arena.release(h)) }
                             pendingHandle = arena.allocate(
@@ -188,7 +185,7 @@
 
                         case .many(_, let savedCheckpoint, let resultHandles, let finalize):
                             input.seek(to: savedCheckpoint)
-                            var results: [Value] = []
+                            var results: [Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>] = []
                             results.reserveCapacity(resultHandles.count)
                             for h in resultHandles { results.append(arena.release(h)) }
                             pendingHandle = arena.allocate(
@@ -229,7 +226,7 @@
                         if remaining < .one {
                             instructionError = .insufficientBytes(need: .one, have: remaining)
                         } else {
-                            pendingHandle = arena.allocate(Value.make(advanceProvenInBounds(&input)))
+                            pendingHandle = arena.allocate(.make(advanceProvenInBounds(&input)))
                         }
 
                     case .take(let n):
@@ -240,7 +237,7 @@
                             var bytes: [Byte] = []
                             bytes.reserveCapacity(n)
                             for _ in 0..<n { bytes.append(advanceProvenInBounds(&input)) }
-                            pendingHandle = arena.allocate(Value.make(bytes))
+                            pendingHandle = arena.allocate(.make(bytes))
                         }
 
                     case .skip(let n):
@@ -249,17 +246,17 @@
                             instructionError = .insufficientBytes(need: need, have: remaining)
                         } else {
                             for _ in 0..<n { _ = advanceProvenInBounds(&input) }
-                            pendingHandle = arena.allocate(Value.make(()))
+                            pendingHandle = arena.allocate(.make(()))
                         }
 
                     case .peek:
                         if input.isEmpty {
-                            pendingHandle = arena.allocate(Value.make(Byte?.none))
+                            pendingHandle = arena.allocate(.make(Byte?.none))
                         } else {
                             let cp = input.checkpoint
                             let byte = advanceProvenInBounds(&input)
                             input.seek(to: cp)
-                            pendingHandle = arena.allocate(Value.make(Byte?(byte)))
+                            pendingHandle = arena.allocate(.make(Byte?(byte)))
                         }
 
                     case .byte(let expected):
@@ -272,7 +269,7 @@
                                 input.seek(to: cp)
                                 instructionError = .unexpectedByte(expected: expected, found: byte)
                             } else {
-                                pendingHandle = arena.allocate(Value.make(byte))
+                                pendingHandle = arena.allocate(.make(byte))
                             }
                         }
 
@@ -300,7 +297,7 @@
                                 instructionError = .unexpectedBytes(expected: expected, found: found)
                             } else {
 
-                                pendingHandle = arena.allocate(Value.make(expected))
+                                pendingHandle = arena.allocate(.make(expected))
                             }
                         }
 
@@ -311,7 +308,7 @@
                             let cp = input.checkpoint
                             let byte = advanceProvenInBounds(&input)
                             if predicate(byte) {
-                                pendingHandle = arena.allocate(Value.make(byte))
+                                pendingHandle = arena.allocate(.make(byte))
                             } else {
                                 input.seek(to: cp)
                                 instructionError = .predicateFailed(byte: byte)
@@ -329,7 +326,7 @@
                             }
                             bytes.append(byte)
                         }
-                        pendingHandle = arena.allocate(Value.make(bytes))
+                        pendingHandle = arena.allocate(.make(bytes))
 
                     case .skipWhile(let predicate):
                         while !input.isEmpty {
@@ -340,13 +337,13 @@
                                 break
                             }
                         }
-                        pendingHandle = arena.allocate(Value.make(()))
+                        pendingHandle = arena.allocate(.make(()))
 
                     case .end:
                         if !input.isEmpty {
                             instructionError = .expectedEnd(remaining: remaining)
                         } else {
-                            pendingHandle = arena.allocate(Value.make(()))
+                            pendingHandle = arena.allocate(.make(()))
                         }
 
                     case .require(let n):
@@ -354,7 +351,7 @@
                         if remaining < need {
                             instructionError = .insufficientBytes(need: need, have: remaining)
                         } else {
-                            pendingHandle = arena.allocate(Value.make(()))
+                            pendingHandle = arena.allocate(.make(()))
                         }
 
                     case .u8:
@@ -362,7 +359,7 @@
                             instructionError = .insufficientBytes(need: .one, have: remaining)
                         } else {
                             let byte = advanceProvenInBounds(&input)
-                            pendingHandle = arena.allocate(Value.make(byte.bitPattern))
+                            pendingHandle = arena.allocate(.make(byte.bitPattern))
                         }
 
                     case .u16le:
@@ -374,7 +371,7 @@
                         } else {
                             let b0 = UInt16(advanceProvenInBounds(&input).bitPattern)
                             let b1 = UInt16(advanceProvenInBounds(&input).bitPattern)
-                            pendingHandle = arena.allocate(Value.make(b0 | (b1 << 8)))
+                            pendingHandle = arena.allocate(.make(b0 | (b1 << 8)))
                         }
 
                     case .u16be:
@@ -386,7 +383,7 @@
                         } else {
                             let b0 = UInt16(advanceProvenInBounds(&input).bitPattern)
                             let b1 = UInt16(advanceProvenInBounds(&input).bitPattern)
-                            pendingHandle = arena.allocate(Value.make((b0 << 8) | b1))
+                            pendingHandle = arena.allocate(.make((b0 << 8) | b1))
                         }
 
                     case .u32le:
@@ -401,7 +398,7 @@
                             let b2 = UInt32(advanceProvenInBounds(&input).bitPattern)
                             let b3 = UInt32(advanceProvenInBounds(&input).bitPattern)
                             pendingHandle = arena.allocate(
-                                Value.make(b0 | (b1 << 8) | (b2 << 16) | (b3 << 24))
+                                .make(b0 | (b1 << 8) | (b2 << 16) | (b3 << 24))
                             )
                         }
 
@@ -417,7 +414,7 @@
                             let b2 = UInt32(advanceProvenInBounds(&input).bitPattern)
                             let b3 = UInt32(advanceProvenInBounds(&input).bitPattern)
                             pendingHandle = arena.allocate(
-                                Value.make((b0 << 24) | (b1 << 16) | (b2 << 8) | b3)
+                                .make((b0 << 24) | (b1 << 16) | (b2 << 8) | b3)
                             )
                         }
 
@@ -432,7 +429,7 @@
                             (0..<8).forEach { i in
                                 result |= UInt64(advanceProvenInBounds(&input).bitPattern) << (i * 8)
                             }
-                            pendingHandle = arena.allocate(Value.make(result))
+                            pendingHandle = arena.allocate(.make(result))
                         }
 
                     case .u64be:
@@ -446,7 +443,7 @@
                             for _ in 0..<8 {
                                 result = (result << 8) | UInt64(advanceProvenInBounds(&input).bitPattern)
                             }
-                            pendingHandle = arena.allocate(Value.make(result))
+                            pendingHandle = arena.allocate(.make(result))
                         }
 
                     case .i8:
@@ -454,7 +451,7 @@
                             instructionError = .insufficientBytes(need: .one, have: remaining)
                         } else {
                             pendingHandle = arena.allocate(
-                                Value.make(Int8(bitPattern: advanceProvenInBounds(&input).bitPattern))
+                                .make(Int8(bitPattern: advanceProvenInBounds(&input).bitPattern))
                             )
                         }
 
@@ -468,7 +465,7 @@
                             let b0 = UInt16(advanceProvenInBounds(&input).bitPattern)
                             let b1 = UInt16(advanceProvenInBounds(&input).bitPattern)
                             pendingHandle = arena.allocate(
-                                Value.make(Int16(bitPattern: b0 | (b1 << 8)))
+                                .make(Int16(bitPattern: b0 | (b1 << 8)))
                             )
                         }
 
@@ -482,7 +479,7 @@
                             let b0 = UInt16(advanceProvenInBounds(&input).bitPattern)
                             let b1 = UInt16(advanceProvenInBounds(&input).bitPattern)
                             pendingHandle = arena.allocate(
-                                Value.make(Int16(bitPattern: (b0 << 8) | b1))
+                                .make(Int16(bitPattern: (b0 << 8) | b1))
                             )
                         }
 
@@ -498,7 +495,7 @@
                             let b2 = UInt32(advanceProvenInBounds(&input).bitPattern)
                             let b3 = UInt32(advanceProvenInBounds(&input).bitPattern)
                             pendingHandle = arena.allocate(
-                                Value.make(Int32(bitPattern: b0 | (b1 << 8) | (b2 << 16) | (b3 << 24)))
+                                .make(Int32(bitPattern: b0 | (b1 << 8) | (b2 << 16) | (b3 << 24)))
                             )
                         }
 
@@ -514,7 +511,7 @@
                             let b2 = UInt32(advanceProvenInBounds(&input).bitPattern)
                             let b3 = UInt32(advanceProvenInBounds(&input).bitPattern)
                             pendingHandle = arena.allocate(
-                                Value.make(Int32(bitPattern: (b0 << 24) | (b1 << 16) | (b2 << 8) | b3))
+                                .make(Int32(bitPattern: (b0 << 24) | (b1 << 16) | (b2 << 8) | b3))
                             )
                         }
 
@@ -529,7 +526,7 @@
                             (0..<8).forEach { i in
                                 result |= UInt64(advanceProvenInBounds(&input).bitPattern) << (i * 8)
                             }
-                            pendingHandle = arena.allocate(Value.make(Int64(bitPattern: result)))
+                            pendingHandle = arena.allocate(.make(Int64(bitPattern: result)))
                         }
 
                     case .i64be:
@@ -543,7 +540,7 @@
                             for _ in 0..<8 {
                                 result = (result << 8) | UInt64(advanceProvenInBounds(&input).bitPattern)
                             }
-                            pendingHandle = arena.allocate(Value.make(Int64(bitPattern: result)))
+                            pendingHandle = arena.allocate(.make(Int64(bitPattern: result)))
                         }
 
                     case .uleb128:
@@ -564,7 +561,7 @@
                                     shift: &shift
                                 )
                             }
-                            if done { pendingHandle = arena.allocate(Value.make(result)) }
+                            if done { pendingHandle = arena.allocate(.make(result)) }
                         } catch {
                             instructionError = .leb128Overflow
                         }
@@ -586,7 +583,7 @@
                                     shift: &shift
                                 )
                             }
-                            if done { pendingHandle = arena.allocate(Value.make(result)) }
+                            if done { pendingHandle = arena.allocate(.make(result)) }
                         } catch {
                             instructionError = .leb128Overflow
                         }

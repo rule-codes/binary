@@ -1,17 +1,21 @@
 #if Parser
     public import Binary
+    public import Cardinal
     public import Machine
 
     extension Binary.Machine {
 
         public struct Parser<Output> {
 
-            public let program: Program
+            public let program: Machine::Machine.Program<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>
 
-            public let root: Node.ID
+            public let root: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID
 
             @usableFromInline
-            init(program: Program, root: Node.ID) {
+            init(
+                program: Machine::Machine.Program<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>,
+                root: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID
+            ) {
                 self.program = program
                 self.root = root
             }
@@ -28,10 +32,10 @@
 
         @inlinable
         public static func recursive<Output>(
-            maxDepth: Int? = nil,
+            maxDepth: Cardinal? = nil,
             _ build: (inout Builder, Reference<Output>) -> Expression<Output>
         ) -> Parser<Output> {
-            var builder = Builder(maxDepth: maxDepth)
+            var builder = Builder(maxDepth: maxDepth.map { Int(exactly: $0) ?? .max })
 
             let holeID = builder.allocate(.hole)
             let ref = Reference<Output>(node: holeID)
@@ -50,7 +54,7 @@
         public func expression(
             in builder: inout Binary.Machine.Builder
         ) -> Binary.Machine.Expression<Output> {
-            let node = Binary.Machine.Node.ref(self.node)
+            let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .ref(self.node)
             let nodeID = builder.allocate(node)
             return Binary.Machine.Expression(node: nodeID)
         }

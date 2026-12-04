@@ -1,7 +1,5 @@
 #if Parser
     public import Binary
-    public import Byte
-    public import Checkpoint
     import Index
     public import Machine
     import Tagged
@@ -13,116 +11,112 @@
 
     extension Binary.Machine {
 
-        public typealias Value = Machine::Machine.Value<Mode>
-
-        public typealias Transform = Machine::Machine.Transform
-
-        public typealias Combine = Machine::Machine.Combine
-
-        public typealias Finalize = Machine::Machine.Finalize
-
-        public typealias Next = Machine::Machine.Next
-    }
-
-    extension Binary.Machine {
-
-        public typealias Checkpoint = ArraySlice<Byte>.Checkpoint
-
         public typealias Frame<Position> = Machine::Machine.Frame<
-            Node.ID, Position, Mode, Fault, Never
+            Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID, Position, Machine::Machine.Capture.Mode.Unchecked, Fault, Never
         >
     }
 
-    extension Binary.Machine {
-
-        public typealias Node = Machine::Machine.Node<Instruction, Fault, Mode>
-    }
-
-    extension Binary.Machine {
+    extension Binary.Machine.Parser where Output == UInt8 {
 
         @inlinable
-        public static func u8Parser() -> Parser<UInt8> {
-            build { u8(in: &$0) }
-        }
-
-        @inlinable
-        public static func u16leParser() -> Parser<UInt16> {
-            build { u16le(in: &$0) }
-        }
-
-        @inlinable
-        public static func u16beParser() -> Parser<UInt16> {
-            build { u16be(in: &$0) }
-        }
-
-        @inlinable
-        public static func u32leParser() -> Parser<UInt32> {
-            build { u32le(in: &$0) }
-        }
-
-        @inlinable
-        public static func u32beParser() -> Parser<UInt32> {
-            build { u32be(in: &$0) }
-        }
-
-        @inlinable
-        public static func u64leParser() -> Parser<UInt64> {
-            build { u64le(in: &$0) }
-        }
-
-        @inlinable
-        public static func u64beParser() -> Parser<UInt64> {
-            build { u64be(in: &$0) }
-        }
-
-        @inlinable
-        public static func i8Parser() -> Parser<Int8> {
-            build { i8(in: &$0) }
-        }
-
-        @inlinable
-        public static func i16leParser() -> Parser<Int16> {
-            build { i16le(in: &$0) }
-        }
-
-        @inlinable
-        public static func i16beParser() -> Parser<Int16> {
-            build { i16be(in: &$0) }
-        }
-
-        @inlinable
-        public static func i32leParser() -> Parser<Int32> {
-            build { i32le(in: &$0) }
-        }
-
-        @inlinable
-        public static func i32beParser() -> Parser<Int32> {
-            build { i32be(in: &$0) }
-        }
-
-        @inlinable
-        public static func i64leParser() -> Parser<Int64> {
-            build { i64le(in: &$0) }
-        }
-
-        @inlinable
-        public static func i64beParser() -> Parser<Int64> {
-            build { i64be(in: &$0) }
-        }
-
-        @inlinable
-        public static func uleb128Parser() -> Parser<UInt64> {
-            build { uleb128(in: &$0) }
-        }
-
-        @inlinable
-        public static func sleb128Parser() -> Parser<Int64> {
-            build { sleb128(in: &$0) }
+        public static var u8: Self {
+            Binary.Machine.build { Binary.Machine.u8(in: &$0) }
         }
     }
 
-    extension Binary.Machine {
+    extension Binary.Machine.Parser where Output == UInt16 {
 
-        public typealias Program = Machine::Machine.Program<Instruction, Fault, Mode>
+        @inlinable
+        public static var u16le: Self {
+            Binary.Machine.build { Binary.Machine.u16le(in: &$0) }
+        }
+
+        @inlinable
+        public static var u16be: Self {
+            Binary.Machine.build { Binary.Machine.u16be(in: &$0) }
+        }
+    }
+
+    extension Binary.Machine.Parser where Output == UInt32 {
+
+        @inlinable
+        public static var u32le: Self {
+            Binary.Machine.build { Binary.Machine.u32le(in: &$0) }
+        }
+
+        @inlinable
+        public static var u32be: Self {
+            Binary.Machine.build { Binary.Machine.u32be(in: &$0) }
+        }
+    }
+
+    extension Binary.Machine.Parser where Output == UInt64 {
+
+        @inlinable
+        public static var u64le: Self {
+            Binary.Machine.build { Binary.Machine.u64le(in: &$0) }
+        }
+
+        @inlinable
+        public static var u64be: Self {
+            Binary.Machine.build { Binary.Machine.u64be(in: &$0) }
+        }
+
+        @inlinable
+        public static var uleb128: Self {
+            Binary.Machine.build { Binary.Machine.uleb128(in: &$0) }
+        }
+    }
+
+    extension Binary.Machine.Parser where Output == Int8 {
+
+        @inlinable
+        public static var i8: Self {
+            Binary.Machine.build { Binary.Machine.i8(in: &$0) }
+        }
+    }
+
+    extension Binary.Machine.Parser where Output == Int16 {
+
+        @inlinable
+        public static var i16le: Self {
+            Binary.Machine.build { Binary.Machine.i16le(in: &$0) }
+        }
+
+        @inlinable
+        public static var i16be: Self {
+            Binary.Machine.build { Binary.Machine.i16be(in: &$0) }
+        }
+    }
+
+    extension Binary.Machine.Parser where Output == Int32 {
+
+        @inlinable
+        public static var i32le: Self {
+            Binary.Machine.build { Binary.Machine.i32le(in: &$0) }
+        }
+
+        @inlinable
+        public static var i32be: Self {
+            Binary.Machine.build { Binary.Machine.i32be(in: &$0) }
+        }
+    }
+
+    extension Binary.Machine.Parser where Output == Int64 {
+
+        @inlinable
+        public static var i64le: Self {
+            Binary.Machine.build { Binary.Machine.i64le(in: &$0) }
+        }
+
+        @inlinable
+        public static var i64be: Self {
+            Binary.Machine.build { Binary.Machine.i64be(in: &$0) }
+        }
+
+        @inlinable
+        public static var sleb128: Self {
+            Binary.Machine.build { Binary.Machine.sleb128(in: &$0) }
+        }
     }
 #endif

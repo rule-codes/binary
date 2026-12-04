@@ -41,7 +41,7 @@
 
     extension Binary.Serializable {
 
-        public static func withSerializedBytes<R, E: Swift::Error>(
+        public static func withSpan<R, E: Swift::Error>(
             _ value: Self,
             _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
         ) throws(E) -> R {
@@ -50,10 +50,10 @@
             return try body(buffer.span)
         }
 
-        public func withSerializedBytes<R, E: Swift::Error>(
+        public func withSpan<R, E: Swift::Error>(
             _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
         ) throws(E) -> R {
-            try Self.withSerializedBytes(self, body)
+            try Self.withSpan(self, body)
         }
     }
 
@@ -127,7 +127,7 @@
 
     extension Binary.Serializable where Self: RawRepresentable, Self.RawValue == [Byte] {
 
-        public static func withSerializedBytes<R, E: Swift::Error>(
+        public static func withSpan<R, E: Swift::Error>(
             _ value: Self,
             _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
         ) throws(E) -> R {
@@ -139,7 +139,7 @@
 
     extension Binary.Serializable where Self: RawRepresentable, Self.RawValue: StringProtocol {
 
-        public static func withSerializedBytes<R, E: Swift::Error>(
+        public static func withSpan<R, E: Swift::Error>(
             _ value: Self,
             _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
         ) throws(E) -> R {
@@ -180,11 +180,11 @@
             Underlying.serialize(value.underlying, into: &buffer)
         }
 
-        public static func withSerializedBytes<R, E: Swift::Error>(
+        public static func withSpan<R, E: Swift::Error>(
             _ value: Self,
             _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
         ) throws(E) -> R {
-            try Underlying.withSerializedBytes(value.underlying, body)
+            try Underlying.withSpan(value.underlying, body)
         }
     }
 
@@ -197,7 +197,7 @@
             buffer.append(contentsOf: value)
         }
 
-        public static func withSerializedBytes<R, E: Swift::Error>(
+        public static func withSpan<R, E: Swift::Error>(
             _ value: Self,
             _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
         ) throws(E) -> R {
@@ -214,7 +214,7 @@
             buffer.append(contentsOf: value)
         }
 
-        public static func withSerializedBytes<R, E: Swift::Error>(
+        public static func withSpan<R, E: Swift::Error>(
             _ value: Self,
             _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
         ) throws(E) -> R {

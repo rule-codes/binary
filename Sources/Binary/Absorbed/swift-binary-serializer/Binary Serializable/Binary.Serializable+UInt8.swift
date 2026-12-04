@@ -13,7 +13,7 @@
         }
 
         @_disfavoredOverload
-        public static func withSerializedBytes<R, E: Swift::Error>(
+        public static func withSpan<R, E: Swift::Error>(
             _ value: Self,
             _ body: (borrowing Swift::Span<UInt8>) throws(E) -> R
         ) throws(E) -> R {
@@ -24,10 +24,10 @@
         }
 
         @_disfavoredOverload
-        public func withSerializedBytes<R, E: Swift::Error>(
+        public func withSpan<R, E: Swift::Error>(
             _ body: (borrowing Swift::Span<UInt8>) throws(E) -> R
         ) throws(E) -> R {
-            try Self.withSerializedBytes(self, body)
+            try Self.withSpan(self, body)
         }
     }
 

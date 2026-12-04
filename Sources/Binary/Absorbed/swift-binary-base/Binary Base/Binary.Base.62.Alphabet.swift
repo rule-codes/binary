@@ -1,6 +1,5 @@
 #if Base
     public import Byte
-    internal import Property
 
     extension Binary.Base.`62` {
 
@@ -26,6 +25,9 @@
                 self.decodeTable = inverse
             }
 
+            /// The 62 bytes of the alphabet, in digit order.
+            public var bytes: [Byte] { encodeTable }
+
             @inlinable
             public func encode(_ value: UInt8) -> Byte {
                 encodeTable[Int(value)]
@@ -43,15 +45,15 @@
             }
 
             public static let standard: Alphabet = .init(
-                Property<Binary.Base.Encode, Binary.Base.`62`>.standardAlphabet
+                "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".utf8.map(Byte.init(bitPattern:))
             )
 
             public static let gmp: Alphabet = .init(
-                Property<Binary.Base.Encode, Binary.Base.`62`>.gmpAlphabet
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".utf8.map(Byte.init(bitPattern:))
             )
 
             public static let inverted: Alphabet = .init(
-                Property<Binary.Base.Encode, Binary.Base.`62`>.invertedAlphabet
+                "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".utf8.map(Byte.init(bitPattern:))
             )
 
             public static var `default`: Self { .standard }

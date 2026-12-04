@@ -7,7 +7,7 @@
     extension Binary.LEB128.Decode {
 
         @inlinable
-        public static func unsigned<T: UnsignedInteger & FixedWidthInteger>(
+        package static func unsigned<T: UnsignedInteger & FixedWidthInteger>(
             byte: UInt8,
             into result: inout T,
             shift: inout Int
@@ -29,7 +29,7 @@
         }
 
         @inlinable
-        public static func signed<T: SignedInteger & FixedWidthInteger>(
+        package static func signed<T: SignedInteger & FixedWidthInteger>(
             byte: UInt8,
             into result: inout T,
             shift: inout Int

@@ -32,7 +32,8 @@
 
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
 
-        public var readerIndex: Ordinal {
+        /// The position of the reader.
+        public var index: Ordinal {
             _readerIndex
         }
 
@@ -47,7 +48,7 @@
         @_lifetime(copy storage)
         public init(
             storage: consuming Storage,
-            readerIndex: Ordinal
+            index readerIndex: Ordinal
         ) throws(Binary.Reader<Storage>.Error) {
             let byteCount = storage.span.count
             let count = Cardinal(UInt(byteCount))
@@ -75,7 +76,7 @@
         public init(
             __unchecked: Void = (),
             storage: consuming Storage,
-            readerIndex: Ordinal? = nil
+            index readerIndex: Ordinal? = nil
         ) {
             let byteCount = storage.span.count
             let count = Cardinal(UInt(byteCount))
@@ -91,7 +92,8 @@
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
 
         @inlinable
-        public var remainingCount: Cardinal {
+        /// The number of bytes between the reader and the end of the storage.
+        public var remaining: Cardinal {
 
             let reader = Int(_readerIndex.rawValue)
             let count = Int(_count.rawValue)
@@ -112,12 +114,12 @@
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
 
         @inlinable
-        public mutating func moveReaderIndex(
+        public mutating func move(
             by offset: Difference
         ) throws(Binary.Reader<Storage>.Error) {
             let currentReader = Int(_readerIndex.rawValue)
             let count = Int(_count.rawValue)
-            guard let offsetValue = try? offset.intValue() else { throw .overflow }
+            guard let offsetValue = Int(exactly: offset) else { throw .overflow }
 
             let (newIndex, overflow) = currentReader.addingReportingOverflow(offsetValue)
 
@@ -145,7 +147,7 @@
         }
 
         @inlinable
-        public mutating func moveReaderIndex(
+        public mutating func move(
             __unchecked: Void = (),
             by offset: Difference
         ) {
@@ -162,7 +164,7 @@
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
 
         @inlinable
-        public mutating func setReaderIndex(
+        public mutating func move(
             to position: Ordinal
         ) throws(Binary.Reader<Storage>.Error) {
             let count = Int(_count.rawValue)
@@ -180,7 +182,7 @@
         }
 
         @inlinable
-        public mutating func setReaderIndex(
+        public mutating func move(
             __unchecked: Void = (),
             to position: Ordinal
         ) {
@@ -204,7 +206,8 @@
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
 
         @inlinable
-        public var remainingBytes: Swift::Span<Byte> {
+        /// The bytes between the reader and the end of the storage.
+        public var bytes: Swift::Span<Byte> {
             @_lifetime(borrow self)
             borrowing get {
                 let readerIdx = Int(_readerIndex.rawValue)
@@ -214,10 +217,10 @@
         }
 
         @inlinable
-        public func withRemainingBytes<R, E: Swift::Error>(
+        public func withUnsafeBytes<R, E: Swift::Error>(
             _ body: (UnsafeRawBufferPointer) throws(E) -> R
         ) throws(E) -> R {
-            let span = remainingBytes
+            let span = bytes
             return try span.withUnsafeBytes {
                 (rawBuffer: UnsafeRawBufferPointer) throws(E) -> R in
                 try unsafe body(rawBuffer)

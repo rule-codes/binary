@@ -23,10 +23,10 @@
             ]
             let cursor = Binary.Cursor(storage: bytes.span)
 
-            let readerIndex = cursor.readerIndex
-            let writerIndex = cursor.writerIndex
-            let readable = cursor.readableCount
-            let writable = cursor.writableCount
+            let readerIndex = cursor[.reader]
+            let writerIndex = cursor[.writer]
+            let readable = cursor.readable
+            let writable = cursor.writable
             #expect(readerIndex == 0)
             #expect(writerIndex == 0)
             #expect(readable == 0)
@@ -45,14 +45,14 @@
             ]
             let cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 1,
-                writerIndex: 4
+                reader: 1,
+                writer: 4
             )
 
-            let readerIndex = cursor.readerIndex
-            let writerIndex = cursor.writerIndex
-            let readable = cursor.readableCount
-            let writable = cursor.writableCount
+            let readerIndex = cursor[.reader]
+            let writerIndex = cursor[.writer]
+            let readable = cursor.readable
+            let writable = cursor.writable
             #expect(readerIndex == 1)
             #expect(writerIndex == 4)
             #expect(readable == 3)
@@ -69,18 +69,18 @@
 
                 __unchecked: (),
                 storage: bytes.span,
-                readerIndex: 1,
-                writerIndex: 4
+                reader: 1,
+                writer: 4
             )
 
-            let readerIndex = cursor.readerIndex
-            let writerIndex = cursor.writerIndex
+            let readerIndex = cursor[.reader]
+            let writerIndex = cursor[.writer]
             #expect(readerIndex == 1)
             #expect(writerIndex == 4)
         }
 
         @Test
-        func `moveReaderIndex advances reader by offset`() throws(Binary.Cursor<Swift::Span<Byte>>
+        func `move reader by advances reader by offset`() throws(Binary.Cursor<Swift::Span<Byte>>
             .Error)
         {
             let bytes: [Byte] = [
@@ -89,19 +89,19 @@
             ]
             var cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 5
+                reader: 0,
+                writer: 5
             )
 
-            try cursor.moveReaderIndex(by: Difference(2))
-            let readerIndex = cursor.readerIndex
-            let readable = cursor.readableCount
+            try cursor.move(.reader, by: Difference(2))
+            let readerIndex = cursor[.reader]
+            let readable = cursor.readable
             #expect(readerIndex == 2)
             #expect(readable == 3)
         }
 
         @Test
-        func `moveReaderIndex unchecked advances reader`() throws(Binary.Cursor<Swift::Span<Byte>>
+        func `move reader by unchecked advances reader`() throws(Binary.Cursor<Swift::Span<Byte>>
             .Error)
         {
             let bytes: [Byte] = [
@@ -110,17 +110,17 @@
             ]
             var cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 5
+                reader: 0,
+                writer: 5
             )
 
-            cursor.moveReaderIndex(__unchecked: (), by: Difference(2))
-            let readerIndex = cursor.readerIndex
+            cursor.move(__unchecked: (), .reader, by: Difference(2))
+            let readerIndex = cursor[.reader]
             #expect(readerIndex == 2)
         }
 
         @Test
-        func `moveWriterIndex advances writer by offset`() throws(Binary.Cursor<Swift::Span<Byte>>
+        func `move writer by advances writer by offset`() throws(Binary.Cursor<Swift::Span<Byte>>
             .Error)
         {
             let bytes: [Byte] = [
@@ -129,19 +129,19 @@
             ]
             var cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 2
+                reader: 0,
+                writer: 2
             )
 
-            try cursor.moveWriterIndex(by: Difference(2))
-            let writerIndex = cursor.writerIndex
-            let writable = cursor.writableCount
+            try cursor.move(.writer, by: Difference(2))
+            let writerIndex = cursor[.writer]
+            let writable = cursor.writable
             #expect(writerIndex == 4)
             #expect(writable == 1)
         }
 
         @Test
-        func `moveWriterIndex unchecked advances writer`() throws(Binary.Cursor<Swift::Span<Byte>>
+        func `move writer by unchecked advances writer`() throws(Binary.Cursor<Swift::Span<Byte>>
             .Error)
         {
             let bytes: [Byte] = [
@@ -150,17 +150,17 @@
             ]
             var cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 2
+                reader: 0,
+                writer: 2
             )
 
-            cursor.moveWriterIndex(__unchecked: (), by: Difference(2))
-            let writerIndex = cursor.writerIndex
+            cursor.move(__unchecked: (), .writer, by: Difference(2))
+            let writerIndex = cursor[.writer]
             #expect(writerIndex == 4)
         }
 
         @Test
-        func `setReaderIndex sets absolute position`() throws(Binary.Cursor<Swift::Span<Byte>>
+        func `move reader to sets absolute position`() throws(Binary.Cursor<Swift::Span<Byte>>
             .Error)
         {
             let bytes: [Byte] = [
@@ -169,17 +169,17 @@
             ]
             var cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 5
+                reader: 0,
+                writer: 5
             )
 
-            try cursor.setReaderIndex(to: 3)
-            let readerIndex = cursor.readerIndex
+            try cursor.move(.reader, to: 3)
+            let readerIndex = cursor[.reader]
             #expect(readerIndex == 3)
         }
 
         @Test
-        func `setReaderIndex unchecked sets absolute position`() throws(Binary.Cursor<
+        func `move reader to unchecked sets absolute position`() throws(Binary.Cursor<
             Swift::Span<Byte>
         >
             .Error)
@@ -190,17 +190,17 @@
             ]
             var cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 5
+                reader: 0,
+                writer: 5
             )
 
-            cursor.setReaderIndex(__unchecked: (), to: 3)
-            let readerIndex = cursor.readerIndex
+            cursor.move(__unchecked: (), .reader, to: 3)
+            let readerIndex = cursor[.reader]
             #expect(readerIndex == 3)
         }
 
         @Test
-        func `setWriterIndex sets absolute position`() throws(Binary.Cursor<Swift::Span<Byte>>
+        func `move writer to sets absolute position`() throws(Binary.Cursor<Swift::Span<Byte>>
             .Error)
         {
             let bytes: [Byte] = [
@@ -209,17 +209,17 @@
             ]
             var cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 2
+                reader: 0,
+                writer: 2
             )
 
-            try cursor.setWriterIndex(to: 4)
-            let writerIndex = cursor.writerIndex
+            try cursor.move(.writer, to: 4)
+            let writerIndex = cursor[.writer]
             #expect(writerIndex == 4)
         }
 
         @Test
-        func `setWriterIndex unchecked sets absolute position`() throws(Binary.Cursor<
+        func `move writer to unchecked sets absolute position`() throws(Binary.Cursor<
             Swift::Span<Byte>
         >
             .Error)
@@ -230,12 +230,12 @@
             ]
             var cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 2
+                reader: 0,
+                writer: 2
             )
 
-            cursor.setWriterIndex(__unchecked: (), to: 4)
-            let writerIndex = cursor.writerIndex
+            cursor.move(__unchecked: (), .writer, to: 4)
+            let writerIndex = cursor[.writer]
             #expect(writerIndex == 4)
         }
 
@@ -247,13 +247,13 @@
             ]
             var cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 2,
-                writerIndex: 4
+                reader: 2,
+                writer: 4
             )
 
             cursor.reset()
-            let readerIndex = cursor.readerIndex
-            let writerIndex = cursor.writerIndex
+            let readerIndex = cursor[.reader]
+            let writerIndex = cursor[.writer]
             #expect(readerIndex == 0)
             #expect(writerIndex == 0)
         }
@@ -267,8 +267,8 @@
             let bytes: [Byte] = [Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3)]
             let cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 3
+                reader: 0,
+                writer: 3
             )
 
             let isReadable = cursor.isReadable
@@ -284,8 +284,8 @@
             let bytes: [Byte] = [Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3)]
             let cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 3,
-                writerIndex: 3
+                reader: 3,
+                writer: 3
             )
 
             let isReadable = cursor.isReadable
@@ -301,8 +301,8 @@
             let bytes: [Byte] = [Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3)]
             let cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 1
+                reader: 0,
+                writer: 1
             )
 
             let isWritable = cursor.isWritable
@@ -318,8 +318,8 @@
             let bytes: [Byte] = [Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3)]
             let cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 3
+                reader: 0,
+                writer: 3
             )
 
             let isWritable = cursor.isWritable
@@ -327,7 +327,7 @@
         }
 
         @Test
-        func `withReadableBytes provides correct slice`() throws(Binary.Cursor<Swift::Span<Byte>>
+        func `withUnsafeBytes provides correct slice`() throws(Binary.Cursor<Swift::Span<Byte>>
             .Error)
         {
             let bytes: [Byte] = [
@@ -336,11 +336,11 @@
             ]
             let cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 1,
-                writerIndex: 4
+                reader: 1,
+                writer: 4
             )
 
-            unsafe cursor.withReadableBytes { ptr in
+            unsafe cursor.withUnsafeBytes { ptr in
 
                 let count = ptr.count
                 let byte0 = unsafe ptr[0]
@@ -363,8 +363,8 @@
             do throws(Binary.Cursor<Swift::Span<Byte>>.Error) {
                 _ = try Binary.Cursor(
                     storage: bytes.span,
-                    readerIndex: 2,
-                    writerIndex: 1
+                    reader: 2,
+                    writer: 1
                 )
                 Issue.record("expected Binary.Cursor.Error.invariant")
             } catch {
@@ -379,8 +379,8 @@
             do throws(Binary.Cursor<Swift::Span<Byte>>.Error) {
                 _ = try Binary.Cursor(
                     storage: bytes.span,
-                    readerIndex: 0,
-                    writerIndex: 10
+                    reader: 0,
+                    writer: 10
                 )
                 Issue.record("expected Binary.Cursor.Error.bounds")
             } catch {
@@ -389,7 +389,7 @@
         }
 
         @Test
-        func `moveReaderIndex throws when exceeding writer`() throws(Binary.Cursor<
+        func `move reader by throws when exceeding writer`() throws(Binary.Cursor<
             Swift::Span<Byte>
         >
             .Error)
@@ -400,12 +400,12 @@
             ]
             var cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 3
+                reader: 0,
+                writer: 3
             )
 
             do throws(Binary.Cursor<Swift::Span<Byte>>.Error) {
-                try cursor.moveReaderIndex(by: Difference(5))
+                try cursor.move(.reader, by: Difference(5))
                 Issue.record("expected Binary.Cursor.Error.invariant")
             } catch {
 
@@ -413,7 +413,7 @@
         }
 
         @Test
-        func `moveWriterIndex throws when exceeding storage count`() throws(Binary.Cursor<
+        func `move writer by throws when exceeding storage count`() throws(Binary.Cursor<
             Swift::Span<Byte>
         >.Error) {
             let bytes: [Byte] = [
@@ -422,12 +422,12 @@
             ]
             var cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 3
+                reader: 0,
+                writer: 3
             )
 
             do throws(Binary.Cursor<Swift::Span<Byte>>.Error) {
-                try cursor.moveWriterIndex(by: Difference(10))
+                try cursor.move(.writer, by: Difference(10))
                 Issue.record("expected Binary.Cursor.Error.bounds")
             } catch {
 
@@ -435,7 +435,7 @@
         }
 
         @Test
-        func `withReadableBytes propagates typed error`() throws(Binary.Cursor<Swift::Span<Byte>>
+        func `withUnsafeBytes propagates typed error`() throws(Binary.Cursor<Swift::Span<Byte>>
             .Error)
         {
             enum Fault: Swift::Error { case expected }
@@ -443,12 +443,12 @@
             let bytes: [Byte] = [Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3)]
             let cursor = try Binary.Cursor(
                 storage: bytes.span,
-                readerIndex: 0,
-                writerIndex: 3
+                reader: 0,
+                writer: 3
             )
 
             do throws(Fault) {
-                try unsafe cursor.withReadableBytes { (_: UnsafeRawBufferPointer) throws(Fault) in
+                try unsafe cursor.withUnsafeBytes { (_: UnsafeRawBufferPointer) throws(Fault) in
                     throw Fault.expected
                 }
                 Issue.record("expected Fault.expected")

@@ -23,8 +23,9 @@
 
     extension Binary.Parser {
 
+        /// Parses all of `bytes`; throws `expectedEnd` when bytes remain.
         @inlinable
-        public func parseWhole(_ bytes: [Byte]) throws(Binary::Binary.Machine.Fault) -> Value {
+        public func parse(_ bytes: [Byte]) throws(Binary::Binary.Machine.Fault) -> Value {
             var input = bytes[...]
             let value = try _parse(&input)
             let remaining = input.count
@@ -34,10 +35,6 @@
             return value
         }
 
-        @inlinable
-        public func parsePrefix(_ input: inout ArraySlice<Byte>) throws(Binary.Machine.Fault) -> Value {
-            try _parse(&input)
-        }
     }
 
     extension Binary.Parser {

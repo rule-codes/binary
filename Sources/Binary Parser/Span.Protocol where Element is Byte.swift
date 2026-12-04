@@ -15,23 +15,18 @@
             try _parsePrefix(parser).value
         }
 
+        /// Parses a prefix of the bytes and gives the value with the number of bytes it took.
         @inlinable
-        public func parsePrefix<Output>(
-            _ parser: Binary.Machine.Parser<Output>
+        public func parse<Output>(
+            prefix parser: Binary.Machine.Parser<Output>
         ) throws(Binary.Machine.Fault) -> (value: Output, count: Index<Byte>.Count) {
             try _parsePrefix(parser)
         }
 
+        /// Parses all the bytes; throws `expectedEnd` when bytes remain.
         @inlinable
-        public func parsePrefixUnchecked<Output>(
-            _ parser: Binary.Machine.Parser<Output>
-        ) throws(Binary.Machine.Fault) -> (value: Output, count: Index<Byte>.Count) {
-            try _parsePrefix(parser)
-        }
-
-        @inlinable
-        public func parseWhole<Output>(
-            _ parser: Binary.Machine.Parser<Output>
+        public func parse<Output>(
+            whole parser: Binary.Machine.Parser<Output>
         ) throws(Binary.Machine.Fault) -> Output {
             let (value, consumed) = try _parsePrefix(parser)
 
@@ -65,7 +60,7 @@
     extension Binary {
 
         @inlinable
-        public static func withInput<T, E: Swift::Error>(
+        public static func parse<T, E: Swift::Error>(
             _ bytes: [Byte],
             _ body: (inout ArraySlice<Byte>) throws(E) -> T
         ) throws(E) -> T {
@@ -74,7 +69,7 @@
         }
 
         @inlinable
-        public static func withInput<Bytes, T, E: Swift::Error>(
+        public static func parse<Bytes, T, E: Swift::Error>(
             _ bytes: Bytes,
             _ body: (inout ArraySlice<Byte>) throws(E) -> T
         ) throws(E) -> T where Bytes: Swift::Collection, Bytes.Element == Byte {
@@ -83,7 +78,7 @@
         }
 
         @inlinable
-        public static func withInput<T, E: Swift::Error>(
+        public static func parse<T, E: Swift::Error>(
             _ string: some StringProtocol,
             _ body: (inout ArraySlice<Byte>) throws(E) -> T
         ) throws(E) -> T {

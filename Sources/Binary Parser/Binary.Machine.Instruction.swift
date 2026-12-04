@@ -50,7 +50,10 @@
             case sleb128
 
             /// Runs another parser's program as one step, against its own nodes and captures.
-            indirect case embedded(Program, root: Node.ID)
+            indirect case embedded(
+                Machine::Machine.Program<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>,
+                root: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID
+            )
         }
     }
 #endif

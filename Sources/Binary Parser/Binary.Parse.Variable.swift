@@ -1,18 +1,20 @@
 #if Parser
     public import Binary
+    public import Byte
+    public import Index
 
     extension Binary.Parse {
 
         public struct Variable<T: FixedWidthInteger> {
 
-            public let count: Int
+            public let count: Index<Byte>.Count
 
             public let endianness: Binary.Endianness
 
             @inlinable
-            public init(count: Int, endianness: Binary.Endianness) {
+            public init(count: Index<Byte>.Count, endianness: Binary.Endianness) {
                 precondition(
-                    count > 0 && count <= MemoryLayout<T>.size,
+                    Int(bitPattern: count) > 0 && Int(bitPattern: count) <= MemoryLayout<T>.size,
                     "count must be between 1 and \(MemoryLayout<T>.size)"
                 )
                 self.count = count
@@ -31,6 +33,7 @@
 
         @inlinable
         public func parse(_ input: inout Input) throws(Failure) -> T {
+            let count = Int(bitPattern: self.count)
             guard input.count >= count else {
                 throw .unexpected(expected: "\(count) bytes for variable-width integer")
             }

@@ -32,52 +32,53 @@
         }
     }
 
-    extension Binary.Machine.Fault {
+    extension Parser::EndOfInput.Error {
 
+        /// The end-of-input error that `fault` gives when a value of the type `typeName` is parsed.
         @inlinable
-        public func asEndOfInputError(for typeName: String) -> Parser::EndOfInput.Error {
-            switch self {
+        public init(_ fault: Binary.Machine.Fault, for typeName: String) {
+            switch fault {
             case .insufficientBytes(let need, let have):
-                return .unexpected(
+                self = .unexpected(
                     expected:
                         "\(Int(bitPattern: need)) bytes for \(typeName), have \(Int(bitPattern: have))"
                 )
 
             case .unexpectedByte(let expected, let found):
                 let foundStr = found.map { "0x\(String($0.bitPattern, radix: 16))" } ?? "EOF"
-                return .unexpected(
+                self = .unexpected(
                     expected:
                         "byte 0x\(String(expected.bitPattern, radix: 16)) for \(typeName), found \(foundStr)"
                 )
 
             case .unexpectedBytes(let expected, _):
-                return .unexpected(expected: "\(expected.count) byte sequence for \(typeName)")
+                self = .unexpected(expected: "\(expected.count) byte sequence for \(typeName)")
 
             case .expectedEnd(let remaining):
-                return .unexpected(
+                self = .unexpected(
                     expected: "end of input for \(typeName), \(Int(bitPattern: remaining)) bytes remain"
                 )
 
             case .predicateFailed(let byte):
-                return .unexpected(
+                self = .unexpected(
                     expected:
                         "byte satisfying predicate for \(typeName), got 0x\(String(byte.bitPattern, radix: 16))"
                 )
 
             case .depthExceeded(let limit):
-                return .unexpected(expected: "recursion within depth \(limit) for \(typeName)")
+                self = .unexpected(expected: "recursion within depth \(limit) for \(typeName)")
 
             case .leb128Overflow:
-                return .unexpected(expected: "LEB128 value within bit width for \(typeName)")
+                self = .unexpected(expected: "LEB128 value within bit width for \(typeName)")
 
             case .noAlternativesMatched:
-                return .unexpected(expected: "one of alternatives to match for \(typeName)")
+                self = .unexpected(expected: "one of alternatives to match for \(typeName)")
 
             case .malformed:
-                return .unexpected(expected: "well-formed bytes for \(typeName)")
+                self = .unexpected(expected: "well-formed bytes for \(typeName)")
 
             case .outOfRange:
-                return .unexpected(expected: "in-range raw value for \(typeName)")
+                self = .unexpected(expected: "in-range raw value for \(typeName)")
             }
         }
     }

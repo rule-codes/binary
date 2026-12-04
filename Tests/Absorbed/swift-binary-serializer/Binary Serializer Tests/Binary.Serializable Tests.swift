@@ -180,7 +180,7 @@
             let greeting = Greeting(name: "Span")
 
             var capturedCount = 0
-            Greeting.withSerializedBytes(greeting) { span in
+            Greeting.withSpan(greeting) { span in
                 capturedCount = span.count
             }
 
@@ -192,7 +192,7 @@
             let element = Element(tag: "div", content: "test")
 
             var capturedCount = 0
-            element.withSerializedBytes { span in
+            element.withSpan { span in
                 capturedCount = span.count
             }
 
@@ -203,7 +203,7 @@
         func `withSerializedBytes returns closure result`() {
             let greeting = Greeting(name: "Result")
 
-            let count = greeting.withSerializedBytes { span in
+            let count = greeting.withSpan { span in
                 span.count
             }
 
@@ -214,7 +214,7 @@
         func `withSerializedBytes provides borrowing access to bytes`() {
             let greeting = Greeting(name: "Test")
 
-            let firstByte = greeting.withSerializedBytes { span in
+            let firstByte = greeting.withSpan { span in
                 span[0]
             }
 
@@ -285,7 +285,7 @@
             let greeting = Greeting(name: "Swift.Error")
 
             #expect(throws: Fault.self) {
-                try greeting.withSerializedBytes { _ in
+                try greeting.withSpan { _ in
                     throw Fault.test
                 }
             }

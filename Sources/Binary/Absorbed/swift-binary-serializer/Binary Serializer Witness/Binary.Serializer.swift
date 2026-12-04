@@ -19,16 +19,12 @@
 
     extension Binary.Serializer {
 
+        /// The bytes of `value`.
         @inlinable
-        public func serializeToArray(_ value: Value) -> [Byte] {
+        public func serialize(_ value: Value) -> [Byte] {
             var out: [Byte] = []
             _serialize(value, &out)
             return out
-        }
-
-        @inlinable
-        public func serializeAppending(_ value: Value, to buffer: inout [Byte]) {
-            _serialize(value, &buffer)
         }
     }
 #endif

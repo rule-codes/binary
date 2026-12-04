@@ -65,7 +65,7 @@
             @Test
             func `withSerializedBytes(Span<UInt8>)`() {
                 let greeting = Greeting(name: "Span")
-                let count = Greeting.withSerializedBytes(greeting) { (span: borrowing Span<UInt8>) in
+                let count = Greeting.withSpan(greeting) { (span: borrowing Span<UInt8>) in
                     span.count
                 }
                 #expect(count == "Hello, Span!".utf8.count)
@@ -74,7 +74,7 @@
             @Test
             func `instance withSerializedBytes(Span<UInt8>)`() {
                 let greeting = Greeting(name: "Span2")
-                let count = greeting.withSerializedBytes { (span: borrowing Span<UInt8>) in
+                let count = greeting.withSpan { (span: borrowing Span<UInt8>) in
                     span.count
                 }
                 #expect(count == "Hello, Span2!".utf8.count)
