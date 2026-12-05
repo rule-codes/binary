@@ -101,5 +101,16 @@
             let expected: [Byte] = [Byte(bitPattern: 0xFF)]
             #expect([Byte](buffer) == expected)
         }
+
+        @Test
+        func `a bare literal appended to a UInt8 array is one byte`() {
+            var bytes: [UInt8] = [0x41]
+            bytes.append(0)
+            #expect(bytes == [0x41, 0])
+            bytes.append(UInt16(0x0302))
+            #expect(bytes == [0x41, 0, 0x02, 0x03])
+            bytes.append(1, endianness: .big)
+            #expect(bytes.count == 4 + MemoryLayout<Int>.size)
+        }
     }
 #endif
