@@ -4,7 +4,7 @@
     public import Byte
     public import Cardinal
     public import Cursor
-    import Buffer_Shared
+    import Buffer_Sharing
 
     extension Binary {
 

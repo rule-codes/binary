@@ -70,7 +70,7 @@ let package = Package(
             branch: "main",
             traits: [
                 .trait(name: "Linear", condition: .when(traits: ["Parser"])),
-                .trait(name: "Shared", condition: .when(traits: ["Parser"])),
+                .trait(name: "Sharing", condition: .when(traits: ["Parser"])),
             ]
         ),
     ],
@@ -98,7 +98,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Binary"),
                 .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Buffer Shared", package: "buffer"),
+                .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Checkpoint", package: "checkpoint"),

@@ -1,7 +1,6 @@
 public import Byte
 
 #if Byte
-    public import Byte
 
     extension RangeReplaceableCollection<Byte> {
 
