@@ -100,9 +100,11 @@
 
     extension StringProtocol {
 
+        /// The text `value` writes as UTF-8: the bytes go to one buffer, which the string is decoded from in place.
         public init<T: Binary.Serializable>(_ value: T) {
-            let typed: [Byte] = value.bytes
-            self = Self(decoding: typed.lazy.map({ $0.bitPattern }), as: UTF8.self)
+            var bytes: [Byte] = []
+            T.serialize(value, into: &bytes)
+            self = bytes.withUnsafeBytes { raw in unsafe Self(decoding: raw, as: UTF8.self) }
         }
     }
 
