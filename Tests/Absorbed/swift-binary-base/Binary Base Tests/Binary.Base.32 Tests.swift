@@ -1,6 +1,7 @@
 #if Base
     import Binary
     import Byte
+    import Cardinal
     import Testing
 
     enum `Binary.Base.32 Tests` {}
@@ -51,7 +52,7 @@
             @Test
             func `Encode into a buffer appends to it`() {
                 var buffer = Self.bytes(">")
-                buffer.reserveCapacity(1 + Binary.Base.`32`.count(encoding: 6, padded: true))
+                buffer.reserveCapacity(1 + Int(clamping: Binary.Base.`32`.count(encoding: Cardinal(UInt(6)), pad: Self.pad)))
                 Binary.Base.`32`.encode(Self.bytes("foobar").span, alphabet: .standard, pad: Self.pad, into: &buffer)
                 #expect(buffer == Self.bytes(">MZXW6YTBOI======"))
             }
@@ -80,9 +81,9 @@
                     let bytes = [Byte](repeating: Byte(bitPattern: 0xA5), count: n)
                     let padded = Binary.Base.`32`.encode(bytes.span, alphabet: .standard, pad: Self.pad)
                     let bare = Binary.Base.`32`.encode(bytes.span, alphabet: .standard)
-                    #expect(padded.utf8.count == Binary.Base.`32`.count(encoding: n, padded: true))
-                    #expect(bare.utf8.count == Binary.Base.`32`.count(encoding: n, padded: false))
-                    #expect(Binary.Base.`32`.count(decoding: bare.utf8.count) == n)
+                    #expect(padded.utf8.count == Int(clamping: Binary.Base.`32`.count(encoding: Cardinal(UInt(n)), pad: Self.pad)))
+                    #expect(bare.utf8.count == Int(clamping: Binary.Base.`32`.count(encoding: Cardinal(UInt(n)), pad: nil)))
+                    #expect(Binary.Base.`32`.count(decoding: Cardinal(UInt(bare.utf8.count))) == Cardinal(UInt(n)))
                     #expect(Binary.Base.`32`.decode(padded, alphabet: .standard, pad: Self.pad) == bytes)
                 }
             }

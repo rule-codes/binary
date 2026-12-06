@@ -33,12 +33,15 @@
             public init(_ symbols: borrowing String) {
                 self.init(symbols.utf8Span.span)
             }
-
-            /// The alphabet of RFC 4648, section 6: `A`–`Z`, then `2`–`7`.
-            public static let standard = Self("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567")
-
-            /// The extended hex alphabet of RFC 4648, section 7: `0`–`9`, then `A`–`V`.
-            public static let hex = Self("0123456789ABCDEFGHIJKLMNOPQRSTUV")
         }
+    }
+
+    extension Binary.Base.`32`.Alphabet {
+
+        /// The alphabet of RFC 4648, section 6: `A`–`Z`, then `2`–`7`.
+        public static let standard = Self("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567")
+
+        /// The extended hex alphabet of RFC 4648, section 7: `0`–`9`, then `A`–`V`.
+        public static let hex = Self("0123456789ABCDEFGHIJKLMNOPQRSTUV")
     }
 #endif

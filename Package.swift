@@ -130,6 +130,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Binary"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
             ],
             path: "Tests/Absorbed/swift-binary-base/Binary Base Tests"
         ),
@@ -175,6 +176,7 @@ let package = Package(
         .testTarget(
             name: "Binary Parser Tests",
             dependencies: [
+                .target(name: "Binary"),
                 .target(name: "Binary Parser"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Index", package: "index"),
