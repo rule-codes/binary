@@ -14,6 +14,10 @@ let package = Package(
     products: [
         .library(name: "Binary", targets: ["Binary"]),
         .library(name: "Binary Parser", targets: ["Binary Parser"]),
+        .library(
+            name: "Binary Standard Library Integration",
+            targets: ["Binary Standard Library Integration"]
+        ),
     ],
     traits: [
         .trait(name: "Base", description: "Absorbed Base integration"),
@@ -94,6 +98,13 @@ let package = Package(
             path: "Sources/Binary"
         ),
         .target(
+            name: "Binary Standard Library Integration",
+            dependencies: [
+                .target(name: "Binary"),
+                .product(name: "Byte", package: "byte"),
+            ]
+        ),
+        .target(
             name: "Binary Parser",
             dependencies: [
                 .target(name: "Binary"),
@@ -121,57 +132,17 @@ let package = Package(
                 .target(name: "Binary"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Tagged", package: "tagged"),
-            ],
-            path: "Tests/Binary Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-binary-base Binary Base Tests",
-            dependencies: [
-                .target(name: "Binary"),
-                .product(name: "Byte", package: "byte"),
-                .product(name: "Cardinal", package: "cardinal"),
-            ],
-            path: "Tests/Absorbed/swift-binary-base/Binary Base Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-binary-byte Binary Byte Tests",
-            dependencies: [.target(name: "Binary"), .product(name: "Byte", package: "byte")],
-            path: "Tests/Absorbed/swift-binary-byte/Binary Byte Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-binary-leb128 Binary LEB128 Parser Tests",
-            dependencies: [
-                .target(name: "Binary"),
-                .product(name: "Byte", package: "byte"),
-            ],
-            path: "Tests/Absorbed/swift-binary-leb128/Binary LEB128 Parser Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-binary-leb128 Binary LEB128 Tests",
-            dependencies: [
-                .target(name: "Binary"),
-                .product(name: "Byte", package: "byte"),
-            ],
-            path: "Tests/Absorbed/swift-binary-leb128/Binary LEB128 Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-binary-serializer Binary Serializer Tests",
-            dependencies: [
-                .target(name: "Binary"),
-                .product(name: "Byte", package: "byte"),
-            ],
-            path: "Tests/Absorbed/swift-binary-serializer/Binary Serializer Tests"
-        ),
-        .testTarget(
-            name: "Decision Binary Cursor Tests",
-            dependencies: [
-                .target(name: "Binary", condition: .when(traits: ["Cursor"])),
-                .product(name: "Byte", package: "byte"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Span", package: "span"),
-            ],
-            path: "Tests/Decision Binary Cursor/Binary Cursor Tests"
+                .product(name: "Tagged", package: "tagged"),
+            ]
+        ),
+        .testTarget(
+            name: "Binary Standard Library Integration Tests",
+            dependencies: [
+                .target(name: "Binary"),
+                .target(name: "Binary Standard Library Integration"),
+            ]
         ),
         .testTarget(
             name: "Binary Parser Tests",

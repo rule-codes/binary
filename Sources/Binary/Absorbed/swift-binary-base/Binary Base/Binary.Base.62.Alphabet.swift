@@ -24,39 +24,42 @@
                 self.encodeTable = bytes
                 self.decodeTable = inverse
             }
-
-            /// The 62 bytes of the alphabet, in digit order.
-            public var bytes: [Byte] { encodeTable }
-
-            @inlinable
-            public func encode(_ value: UInt8) -> Byte {
-                encodeTable[Int(value)]
-            }
-
-            @inlinable
-            public func decode(_ byte: Byte) -> UInt8? {
-                let value = decodeTable[Int(byte.bitPattern)]
-                return value == 0xFF ? nil : value
-            }
-
-            @inlinable
-            public func isValid(_ byte: Byte) -> Bool {
-                decodeTable[Int(byte.bitPattern)] != 0xFF
-            }
-
-            public static let standard: Alphabet = .init(
-                "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".utf8.map(Byte.init(bitPattern:))
-            )
-
-            public static let gmp: Alphabet = .init(
-                "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".utf8.map(Byte.init(bitPattern:))
-            )
-
-            public static let inverted: Alphabet = .init(
-                "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".utf8.map(Byte.init(bitPattern:))
-            )
-
-            public static var `default`: Self { .standard }
         }
+    }
+
+    extension Binary.Base.`62`.Alphabet {
+
+        /// The 62 bytes of the alphabet, in digit order.
+        public var bytes: [Byte] { encodeTable }
+
+        @inlinable
+        public func encode(_ value: UInt8) -> Byte {
+            encodeTable[Int(value)]
+        }
+
+        @inlinable
+        public func decode(_ byte: Byte) -> UInt8? {
+            let value = decodeTable[Int(byte.bitPattern)]
+            return value == 0xFF ? nil : value
+        }
+
+        @inlinable
+        public func isValid(_ byte: Byte) -> Bool {
+            decodeTable[Int(byte.bitPattern)] != 0xFF
+        }
+
+        public static let standard: Self = .init(
+            "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".utf8.map(Byte.init(bitPattern:))
+        )
+
+        public static let gmp: Self = .init(
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".utf8.map(Byte.init(bitPattern:))
+        )
+
+        public static let inverted: Self = .init(
+            "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".utf8.map(Byte.init(bitPattern:))
+        )
+
+        public static var `default`: Self { .standard }
     }
 #endif

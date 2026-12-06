@@ -42,7 +42,7 @@ extension Swift::FixedWidthInteger {
         let size = MemoryLayout<Self>.size
         guard bytes.count == size else { return nil }
         var result: Self = 0
-        (0..<size).forEach { position in
+        for position in (0..<size) {
             let index = endianness == .little ? position : size - 1 - position
             result |=
                 Self(truncatingIfNeeded: bytes[position].bitPattern)
@@ -57,7 +57,7 @@ extension Swift::FixedWidthInteger {
         endianness: Binary.Endianness = .little
     ) where Sink.Element == Byte {
         let size = MemoryLayout<Self>.size
-        (0..<size).forEach { position in
+        for position in (0..<size) {
             let index = endianness == .little ? position : size - 1 - position
             sink.append(
                 Byte(
@@ -80,3 +80,28 @@ extension Swift::FixedWidthInteger {
     }
 
 }
+
+#if Byte
+    extension Swift::FixedWidthInteger {
+
+        @_disfavoredOverload
+        @inlinable
+        public static func bytes(_ value: Self, endianness: Binary.Endianness = .little) -> [UInt8] {
+            let typed: [Byte] = Self.bytes(value, endianness: endianness)
+            return typed.map({ $0.bitPattern })
+        }
+
+        @_disfavoredOverload
+        @inlinable
+        public func bytes(endianness: Binary.Endianness = .little) -> [UInt8] {
+            Self.bytes(self, endianness: endianness)
+        }
+
+        @_disfavoredOverload
+        @inlinable
+        public init?(bytes: [UInt8], endianness: Binary.Endianness = .little) {
+            self.init(bytes: bytes.map(Byte.init(bitPattern:)), endianness: endianness)
+        }
+    }
+
+#endif

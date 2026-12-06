@@ -37,11 +37,6 @@
             _readerIndex
         }
 
-        @available(*, deprecated, renamed: "index")
-        public var readerIndex: Ordinal {
-            index
-        }
-
         public var count: Cardinal {
             _count
         }
@@ -58,60 +53,19 @@
             let byteCount = storage.span.count
             let count = Cardinal(UInt(byteCount))
 
-            guard let readerValue = Int(exactly: readerIndex.rawValue) else { throw .overflow }
+            guard let readerValue = Int(exactly: readerIndex) else { throw .overflow }
 
-            guard readerIndex.rawValue <= count.rawValue else {
+            guard readerIndex <= count else {
                 throw .bounds(
                     value: readerValue,
                     lower: 0,
-                    upper: Int(count.rawValue)
+                    upper: Int(bitPattern: count)
                 )
             }
 
             self.storage = storage
             self._count = count
             self._readerIndex = readerIndex
-        }
-
-        @available(*, deprecated, renamed: "init(storage:index:)")
-        @inlinable
-        @_lifetime(copy storage)
-        public init(
-            storage: consuming Storage,
-            readerIndex: Ordinal
-        ) throws(Binary.Reader<Storage>.Error) {
-            try self.init(storage: storage, index: readerIndex)
-        }
-    }
-
-    extension Binary.Reader where Storage: ~Copyable & ~Escapable {
-
-        @inlinable
-        @_lifetime(copy storage)
-        public init(
-            __unchecked: Void = (),
-            storage: consuming Storage,
-            index readerIndex: Ordinal? = nil
-        ) {
-            let byteCount = storage.span.count
-            let count = Cardinal(UInt(byteCount))
-            let readerIndex = readerIndex ?? .zero
-            precondition(Int(exactly: readerIndex.rawValue) != nil)
-            precondition(readerIndex.rawValue <= count.rawValue)
-            self.storage = storage
-            self._count = count
-            self._readerIndex = readerIndex
-        }
-
-        @available(*, deprecated, renamed: "init(__unchecked:storage:index:)")
-        @inlinable
-        @_lifetime(copy storage)
-        public init(
-            __unchecked: Void = (),
-            storage: consuming Storage,
-            readerIndex: Ordinal?
-        ) {
-            self.init(__unchecked: (), storage: storage, index: readerIndex)
         }
     }
 
@@ -121,25 +75,19 @@
         /// The number of bytes between the reader and the end of the storage.
         public var remaining: Cardinal {
 
-            let reader = Int(_readerIndex.rawValue)
-            let count = Int(_count.rawValue)
+            let reader = Int(bitPattern: _readerIndex)
+            let count = Int(bitPattern: _count)
             return Cardinal(UInt(count - reader))
-        }
-
-        @available(*, deprecated, renamed: "remaining")
-        @inlinable
-        public var remainingCount: Cardinal {
-            remaining
         }
 
         @inlinable
         public var hasRemaining: Bool {
-            _readerIndex.rawValue < _count.rawValue
+            _readerIndex < _count
         }
 
         @inlinable
         public var isAtEnd: Bool {
-            _readerIndex.rawValue >= _count.rawValue
+            _readerIndex >= _count
         }
     }
 
@@ -149,8 +97,8 @@
         public mutating func move(
             by offset: Difference
         ) throws(Binary.Reader<Storage>.Error) {
-            let currentReader = Int(_readerIndex.rawValue)
-            let count = Int(_count.rawValue)
+            let currentReader = Int(bitPattern: _readerIndex)
+            let count = Int(bitPattern: _count)
             guard let offsetValue = Int(exactly: offset) else { throw .overflow }
 
             let (newIndex, overflow) = currentReader.addingReportingOverflow(offsetValue)
@@ -183,30 +131,13 @@
             __unchecked: Void = (),
             by offset: Difference
         ) {
-            let currentReader = Int(_readerIndex.rawValue)
-            let count = Int(_count.rawValue)
+            let currentReader = Int(bitPattern: _readerIndex)
+            let count = Int(bitPattern: _count)
             let offsetValue = _binaryWrappingOffset(offset)
 
             let newIndex = currentReader &+ offsetValue
             precondition(newIndex >= 0 && newIndex <= count)
             _readerIndex = Ordinal(UInt(newIndex))
-        }
-
-        @available(*, deprecated, renamed: "move(by:)")
-        @inlinable
-        public mutating func moveReaderIndex(
-            by offset: Difference
-        ) throws(Binary.Reader<Storage>.Error) {
-            try move(by: offset)
-        }
-
-        @available(*, deprecated, renamed: "move(__unchecked:by:)")
-        @inlinable
-        public mutating func moveReaderIndex(
-            __unchecked: Void = (),
-            by offset: Difference
-        ) {
-            move(__unchecked: (), by: offset)
         }
     }
 
@@ -216,8 +147,8 @@
         public mutating func move(
             to position: Ordinal
         ) throws(Binary.Reader<Storage>.Error) {
-            let count = Int(_count.rawValue)
-            guard let positionValue = Int(exactly: position.rawValue) else { throw .overflow }
+            let count = Int(bitPattern: _count)
+            guard let positionValue = Int(exactly: position) else { throw .overflow }
 
             guard positionValue <= count else {
                 throw .bounds(
@@ -235,29 +166,12 @@
             __unchecked: Void = (),
             to position: Ordinal
         ) {
-            let count = Int(_count.rawValue)
-            guard let positionValue = Int(exactly: position.rawValue) else {
+            let count = Int(bitPattern: _count)
+            guard let positionValue = Int(exactly: position) else {
                 preconditionFailure("Binary position is not representable as Int")
             }
             precondition(positionValue <= count)
             _readerIndex = position
-        }
-
-        @available(*, deprecated, renamed: "move(to:)")
-        @inlinable
-        public mutating func setReaderIndex(
-            to position: Ordinal
-        ) throws(Binary.Reader<Storage>.Error) {
-            try move(to: position)
-        }
-
-        @available(*, deprecated, renamed: "move(__unchecked:to:)")
-        @inlinable
-        public mutating func setReaderIndex(
-            __unchecked: Void = (),
-            to position: Ordinal
-        ) {
-            move(__unchecked: (), to: position)
         }
     }
 
@@ -276,18 +190,9 @@
         public var bytes: Swift::Span<Byte> {
             @_lifetime(borrow self)
             borrowing get {
-                let readerIdx = Int(_readerIndex.rawValue)
-                let storageCount = Int(_count.rawValue)
+                let readerIdx = Int(bitPattern: _readerIndex)
+                let storageCount = Int(bitPattern: _count)
                 return storage.span.extracting(readerIdx..<storageCount)
-            }
-        }
-
-        @available(*, deprecated, renamed: "bytes")
-        @inlinable
-        public var remainingBytes: Swift::Span<Byte> {
-            @_lifetime(borrow self)
-            borrowing get {
-                bytes
             }
         }
 
@@ -300,14 +205,6 @@
                 (rawBuffer: UnsafeRawBufferPointer) throws(E) -> R in
                 try unsafe body(rawBuffer)
             }
-        }
-
-        @available(*, deprecated, renamed: "withUnsafeBytes(_:)")
-        @inlinable
-        public func withRemainingBytes<R, E: Swift::Error>(
-            _ body: (UnsafeRawBufferPointer) throws(E) -> R
-        ) throws(E) -> R {
-            try unsafe withUnsafeBytes(body)
         }
     }
 #endif

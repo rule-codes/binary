@@ -3,6 +3,8 @@
     import Graph
     public import Machine
     import Vector
+    import Byte
+    import Index
 
     extension Binary.Machine {
         public struct Expression<Output> {
@@ -13,6 +15,37 @@
             init(node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID) {
                 self.node = node
             }
+        }
+    }
+
+    extension Binary.Machine.Expression {
+
+        @inlinable
+        public func map<T>(
+            _ transform: @escaping (Output) -> T,
+            in builder: inout Binary.Machine.Builder
+        ) -> Binary.Machine.Expression<T> {
+            let captureID = builder.captures.insert(transform)
+            let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .map(
+                child: self.node,
+                transform: .init(capture: captureID)
+            )
+            let nodeID = builder.allocate(node)
+            return Binary.Machine.Expression(node: nodeID)
+        }
+
+        @inlinable
+        public func map<T>(
+            _ transform: @escaping (Output) throws(Binary.Machine.Fault) -> T,
+            in builder: inout Binary.Machine.Builder
+        ) -> Binary.Machine.Expression<T> {
+            let captureID = builder.captures.insert(transform)
+            let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .tryMap(
+                child: self.node,
+                transform: .init(capture: captureID)
+            )
+            let nodeID = builder.allocate(node)
+            return Binary.Machine.Expression(node: nodeID)
         }
     }
 #endif

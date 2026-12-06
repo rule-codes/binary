@@ -15,18 +15,6 @@
         }
     }
 
-    extension Binary.Parse.Converting {
-
-        public enum Error: Swift::Error {
-
-            case endOfInput(expected: String)
-
-            case overflow(source: Source)
-        }
-    }
-
-    extension Binary.Parse.Converting.Error: Sendable where Source: Sendable {}
-
     extension Binary.Parse.Converting: Parsing {
 
         public typealias Input = ArraySlice<Byte>
@@ -47,13 +35,13 @@
 
             switch endianness {
             case .little:
-                (0..<sourceSize).forEach { i in
+                for i in (0..<sourceSize) {
                     let term = Source(truncatingIfNeeded: input[base + i].bitPattern) << (i * 8)
                     sourceValue |= term
                 }
 
             case .big:
-                (0..<sourceSize).forEach { i in
+                for i in (0..<sourceSize) {
                     let term =
                         Source(truncatingIfNeeded: input[base + i].bitPattern)
                         << ((sourceSize - 1 - i) * 8)
@@ -68,19 +56,6 @@
             }
 
             return targetValue
-        }
-    }
-
-    extension Binary.Parse.Converting.Error: CustomStringConvertible {
-
-        public var description: String {
-            switch self {
-            case .endOfInput(let expected):
-                return "End of input: expected \(expected)"
-
-            case .overflow(let source):
-                return "Value \(source) cannot be represented as \(Target.self)"
-            }
         }
     }
 #endif

@@ -21,12 +21,12 @@
 
                 switch endianness {
                 case .little:
-                    (0..<elementSize).forEach { j in
+                    for j in (0..<elementSize) {
                         value |= Element(truncatingIfNeeded: input[base + j].bitPattern) << (j * 8)
                     }
 
                 case .big:
-                    (0..<elementSize).forEach { j in
+                    for j in (0..<elementSize) {
                         value |=
                             Element(truncatingIfNeeded: input[base + j].bitPattern)
                             << ((elementSize - 1 - j) * 8)

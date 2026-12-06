@@ -60,26 +60,6 @@
         }
 
         @Test
-        func `init unchecked preconditions valid bounds`() {
-            let bytes: [Byte] = [
-                Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
-                Byte(bitPattern: 5),
-            ]
-            let cursor = Binary.Cursor(
-
-                __unchecked: (),
-                storage: bytes.span,
-                reader: 1,
-                writer: 4
-            )
-
-            let readerIndex = cursor[.reader]
-            let writerIndex = cursor[.writer]
-            #expect(readerIndex == 1)
-            #expect(writerIndex == 4)
-        }
-
-        @Test
         func `move reader by advances reader by offset`() throws(Binary.Cursor<Swift::Span<Byte>>
             .Error)
         {

@@ -46,21 +46,6 @@
         }
 
         @Test
-        func `init unchecked preconditions valid bounds`() {
-            let bytes: [Byte] = [
-                Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
-                Byte(bitPattern: 5),
-            ]
-
-            let reader = Binary.Reader(__unchecked: (), storage: bytes.span, index: 2)
-
-            let readerIndex = reader.index
-            let remaining = reader.remaining
-            #expect(readerIndex == 2)
-            #expect(remaining == 3)
-        }
-
-        @Test
         func `move reader by advances reader by offset`() throws(Binary.Reader<Swift::Span<Byte>>
             .Error)
         {

@@ -4,8 +4,7 @@
     @usableFromInline
     @inline(__always)
     internal func _binaryWrappingOffset(_ offset: Difference) -> Int {
-        let magnitude = offset.magnitude.value.rawValue
-        let bits = offset.polarity == .negative ? UInt.zero &- magnitude : magnitude
-        return Int(bitPattern: bits)
+        let magnitude = Int(bitPattern: offset.magnitude.value)
+        return offset.polarity == .negative ? Int.zero &- magnitude : magnitude
     }
 #endif

@@ -21,10 +21,4 @@
             }
         }
     }
-
-    extension __BinaryCursorError {
-
-        @available(*, deprecated, renamed: "Binary.Cursor.Field")
-        public typealias Field = __BinaryCursorField
-    }
 #endif

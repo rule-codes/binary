@@ -34,18 +34,6 @@
             }
             return value
         }
-
-        @available(*, deprecated, renamed: "parse(_:)")
-        @inlinable
-        public func parseWhole(_ bytes: [Byte]) throws(Binary::Binary.Machine.Fault) -> Value {
-            try parse(bytes)
-        }
-
-        @available(*, deprecated, renamed: "parse(_:)")
-        @inlinable
-        public func parsePrefix(_ input: inout ArraySlice<Byte>) throws(Binary.Machine.Fault) -> Value {
-            try parse(&input)
-        }
     }
 
     extension Binary.Parser {

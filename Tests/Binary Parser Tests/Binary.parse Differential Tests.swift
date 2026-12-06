@@ -6,15 +6,15 @@
 
     @testable import Binary_Parser
 
-    private func bytes(_ values: UInt8...) -> [Byte] {
+    private func octets(_ values: UInt8...) -> [Byte] {
         values.map(Byte.init(bitPattern:))
     }
 
     private func alternatives() -> Binary.Machine.Parser<[Byte]> {
         Binary.Machine.build { builder in
             Binary.Machine.choice(
-                Binary.Machine.bytes(bytes(0x01, 0x02), in: &builder),
-                Binary.Machine.bytes(bytes(0x01), in: &builder),
+                Binary.Machine.bytes(octets(0x01, 0x02), in: &builder),
+                Binary.Machine.bytes(octets(0x01), in: &builder),
                 in: &builder
             )
         }
@@ -28,7 +28,7 @@
     private func borrowed(_ encoded: [Byte]) -> Outcome {
         do throws(Binary.Machine.Fault) {
             let prefix = try encoded.span.parse(prefix: alternatives())
-            return Outcome(result: .success(prefix.value), consumed: Int(bitPattern: prefix.count.cardinal.rawValue))
+            return Outcome(result: .success(prefix.value), consumed: Int(bitPattern: prefix.count))
         } catch {
             return Outcome(result: .failure(error), consumed: 0)
         }
@@ -44,33 +44,35 @@
         }
     }
 
-    @Suite
-    struct `Binary.parse Differential Tests` {
+    extension Binary.Machine {
+        @Suite
+        struct Differential {
 
-        @Test(arguments: [
-            bytes(0x01, 0x02),
-            bytes(0x01, 0x02, 0x03),
-            bytes(0x01, 0x03),
-            bytes(0x01),
-            bytes(0x02),
-            bytes(),
-        ])
-        func `span entry points agree with the slice runner`(_ encoded: [Byte]) {
-            #expect(borrowed(encoded) == sliced(encoded))
-        }
-
-        @Test
-        func `a failed alternative rolls back before the next one`() {
-            #expect(borrowed(bytes(0x01, 0x03)) == Outcome(result: .success(bytes(0x01)), consumed: 1))
-        }
-
-        @Test
-        func `the output outlives the source span`() throws {
-            func parsed() throws(Binary.Machine.Fault) -> [Byte] {
-                let encoded = bytes(0x01, 0x02, 0x09)
-                return try encoded.span.parse(alternatives())
+            @Test(arguments: [
+                octets(0x01, 0x02),
+                octets(0x01, 0x02, 0x03),
+                octets(0x01, 0x03),
+                octets(0x01),
+                octets(0x02),
+                octets(),
+            ])
+            func `span entry points agree with the slice runner`(_ encoded: [Byte]) {
+                #expect(borrowed(encoded) == sliced(encoded))
             }
-            #expect(try parsed() == bytes(0x01, 0x02))
+
+            @Test
+            func `a failed alternative rolls back before the next one`() {
+                #expect(borrowed(octets(0x01, 0x03)) == Outcome(result: .success(octets(0x01)), consumed: 1))
+            }
+
+            @Test
+            func `the output outlives the source span`() throws {
+                func parsed() throws(Binary.Machine.Fault) -> [Byte] {
+                    let encoded = octets(0x01, 0x02, 0x09)
+                    return try encoded.span.parse(alternatives())
+                }
+                #expect(try parsed() == octets(0x01, 0x02))
+            }
         }
     }
 #endif

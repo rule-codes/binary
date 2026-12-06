@@ -24,7 +24,7 @@
             out.reserveCapacity((input.count * 3) / 4)
             var buffer: UInt32 = 0
             var bits: Int = 0
-            for i in 0..<input.count {
+            for i in input.indices {
                 let value = inverse[Int(input[i])]
                 if value == 0xFF { return nil }
                 buffer = (buffer << 6) | UInt32(value)

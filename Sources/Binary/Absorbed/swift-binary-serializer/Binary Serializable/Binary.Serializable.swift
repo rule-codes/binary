@@ -50,25 +50,10 @@
             return try body(buffer.span)
         }
 
-        @available(*, deprecated, renamed: "withSpan(_:_:)")
-        public static func withSerializedBytes<R, E: Swift::Error>(
-            _ value: Self,
-            _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
-        ) throws(E) -> R {
-            try withSpan(value, body)
-        }
-
         public func withSpan<R, E: Swift::Error>(
             _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
         ) throws(E) -> R {
             try Self.withSpan(self, body)
-        }
-
-        @available(*, deprecated, renamed: "withSpan(_:)")
-        public func withSerializedBytes<R, E: Swift::Error>(
-            _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
-        ) throws(E) -> R {
-            try withSpan(body)
         }
     }
 
@@ -138,7 +123,8 @@
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
 
-            buffer.append(contentsOf: serializable.rawValue.lazy.map(Byte.init(bitPattern:)))
+            let codeUnits: [UInt8] = serializable.rawValue
+            buffer.append(contentsOf: codeUnits.lazy.map(Byte.init(bitPattern:)))
         }
     }
 
@@ -248,4 +234,37 @@
             buffer.append(contentsOf: value)
         }
     }
+#endif
+
+#if Serializer
+    extension Binary.Serializable {
+
+        @_disfavoredOverload
+        public func serialize<Buffer: RangeReplaceableCollection>(
+            into buffer: inout Buffer
+        ) where Buffer.Element == UInt8 {
+            var byteBuffer: ContiguousArray<Byte> = []
+            Self.serialize(self, into: &byteBuffer)
+            buffer.append(contentsOf: byteBuffer.lazy.map({ $0.bitPattern }))
+        }
+
+        @_disfavoredOverload
+        public static func withSpan<R, E: Swift::Error>(
+            _ value: Self,
+            _ body: (borrowing Swift::Span<UInt8>) throws(E) -> R
+        ) throws(E) -> R {
+            var byteBuffer: ContiguousArray<Byte> = []
+            Self.serialize(value, into: &byteBuffer)
+            let uint8Buffer = ContiguousArray<UInt8>(byteBuffer.lazy.map({ $0.bitPattern }))
+            return try body(uint8Buffer.span)
+        }
+
+        @_disfavoredOverload
+        public func withSpan<R, E: Swift::Error>(
+            _ body: (borrowing Swift::Span<UInt8>) throws(E) -> R
+        ) throws(E) -> R {
+            try Self.withSpan(self, body)
+        }
+    }
+
 #endif

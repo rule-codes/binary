@@ -26,17 +26,5 @@
             _serialize(value, &out)
             return out
         }
-
-        @available(*, deprecated, renamed: "serialize(_:)")
-        @inlinable
-        public func serializeToArray(_ value: Value) -> [Byte] {
-            serialize(value)
-        }
-
-        @available(*, deprecated, renamed: "serialize(_:into:)")
-        @inlinable
-        public func serializeAppending(_ value: Value, to buffer: inout [Byte]) {
-            serialize(value, into: &buffer)
-        }
     }
 #endif

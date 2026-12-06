@@ -2,6 +2,11 @@
     public import Binary
     public import Cardinal
     public import Machine
+    public import Byte
+    public import Cursor
+    internal import Index
+    import Ordinal
+    import Parser
 
     extension Binary.Machine {
 
@@ -46,15 +51,6 @@
 
             return Parser(program: builder.build(), root: root.node)
         }
-
-        @available(*, deprecated, renamed: "recursive(depth:_:)")
-        @inlinable
-        public static func recursive<Output>(
-            maxDepth: Int?,
-            _ build: (inout Builder, Reference<Output>) -> Expression<Output>
-        ) -> Parser<Output> {
-            recursive(depth: maxDepth.map { Cardinal(UInt(clamping: $0)) }, build)
-        }
     }
 
     extension Binary.Machine.Reference {
@@ -66,6 +62,17 @@
             let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .ref(self.node)
             let nodeID = builder.allocate(node)
             return Binary.Machine.Expression(node: nodeID)
+        }
+    }
+
+    extension Binary.Machine.Parser {
+
+        @inlinable
+        public func parse<Input: Cursor.`Protocol` & Swift::Collection>(
+            _ input: inout Input
+        ) throws(Binary.Machine.Fault) -> Output
+        where Input.Element == Byte, Input.Failure == Never {
+            try Binary.Machine.run(program: program, root: root, input: &input, as: Output.self)
         }
     }
 #endif

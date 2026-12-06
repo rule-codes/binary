@@ -1,5 +1,6 @@
 #if Serializer
     import Binary
+    import Binary_Standard_Library_Integration
     import Testing
 
     private struct Greeting: Binary.Serializable {
