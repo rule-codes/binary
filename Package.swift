@@ -52,7 +52,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/property", branch: "main"),
         .package(url: "https://github.com/rule-codes/serializer", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
-        .package(url: "https://github.com/rule-codes/witness", branch: "main"),
 
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/difference", branch: "main"),
@@ -87,7 +86,6 @@ let package = Package(
                 .product(name: "Property", package: "property"),
                 .product(name: "Serializer", package: "serializer"),
                 .product(name: "Tagged", package: "tagged"),
-                .product(name: "Witness", package: "witness"),
 
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Difference", package: "difference"),

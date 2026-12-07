@@ -1,10 +1,9 @@
 #if Serializer
     public import Byte
-    public import Witness
 
     extension Binary {
 
-        public struct Serializer<Value>: Witness.`Protocol` {
+        public struct Serializer<Value> {
             @usableFromInline
             let _serialize: (Value, inout [Byte]) -> Void
 
