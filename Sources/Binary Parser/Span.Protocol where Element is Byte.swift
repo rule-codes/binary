@@ -15,7 +15,6 @@
             try _parsePrefix(parser).value
         }
 
-        /// Parses a prefix of the bytes and gives the value with the number of bytes it took.
         @inlinable
         public func parse<Output>(
             prefix parser: Binary.Machine.Parser<Output>
@@ -23,7 +22,6 @@
             try _parsePrefix(parser)
         }
 
-        /// Parses all the bytes; throws `expectedEnd` when bytes remain.
         @inlinable
         public func parse<Output>(
             whole parser: Binary.Machine.Parser<Output>

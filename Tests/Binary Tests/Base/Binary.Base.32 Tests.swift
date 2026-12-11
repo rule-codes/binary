@@ -14,7 +14,6 @@
 
             static func bytes(_ text: String) -> [Byte] { text.utf8.map(Byte.init(bitPattern:)) }
 
-            /// RFC 4648, section 10.
             static let vectors: [(String, String, String)] = [
                 ("", "", ""),
                 ("f", "MY======", "CO======"),

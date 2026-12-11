@@ -36,7 +36,6 @@
 
     extension Binary.Cursor where Storage: ~Copyable & ~Escapable {
 
-        /// The position of the reader or of the writer.
         public subscript(_ field: Field) -> Ordinal {
             switch field {
             case .reader: _readerIndex
@@ -94,7 +93,6 @@
     extension Binary.Cursor where Storage: ~Copyable & ~Escapable {
 
         @inlinable
-        /// The number of bytes between the reader and the writer.
         public var readable: Cardinal {
 
             let reader = Int(bitPattern: _readerIndex)
@@ -103,7 +101,6 @@
         }
 
         @inlinable
-        /// The number of bytes between the writer and the end of the storage.
         public var writable: Cardinal {
 
             let writer = Int(bitPattern: _writerIndex)
@@ -354,7 +351,6 @@
     extension Binary.Cursor where Storage: ~Copyable & ~Escapable {
 
         @inlinable
-        /// The bytes between the reader and the writer.
         public var bytes: Swift::Span<Byte> {
             @_lifetime(borrow self)
             borrowing get {
@@ -365,6 +361,8 @@
         }
 
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: bridges to pointer-based APIs; `bytes` is the safe form, and removing this name needs its users repaired together.
         public func withUnsafeBytes<R, E: Swift::Error>(
             _ body: (UnsafeRawBufferPointer) throws(E) -> R
         ) throws(E) -> R {

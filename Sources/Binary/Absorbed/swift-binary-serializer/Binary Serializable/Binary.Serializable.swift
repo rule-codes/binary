@@ -85,7 +85,6 @@
 
     extension StringProtocol {
 
-        /// The text `value` writes as UTF-8: the bytes go to one buffer, which the string is decoded from in place.
         public init<T: Binary.Serializable>(_ value: T) {
             var bytes: [Byte] = []
             T.serialize(value, into: &bytes)

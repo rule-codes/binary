@@ -10,8 +10,6 @@ extension Swift::Float {
         bitPattern.bytes(into: &sink, endianness: endianness)
     }
 
-    /// Disfavored, so that where the result's type is open, a `[UInt8]` form declared elsewhere for floating-point
-    /// values (IEEE 754's) is not ambiguous with this one.
     @_disfavoredOverload
     @inlinable
     public func bytes(endianness: Binary.Endianness = .little) -> [Byte] {

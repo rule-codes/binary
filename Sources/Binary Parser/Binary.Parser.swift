@@ -23,7 +23,6 @@
 
     extension Binary.Parser {
 
-        /// Parses all of `bytes`; throws `expectedEnd` when bytes remain.
         @inlinable
         public func parse(_ bytes: [Byte]) throws(Binary::Binary.Machine.Fault) -> Value {
             var input = bytes[...]

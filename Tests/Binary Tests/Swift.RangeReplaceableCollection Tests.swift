@@ -43,9 +43,6 @@ extension `RangeReplaceableCollection+Binary Tests` {
             #expect(bytes == [0x01, 0xFF, 0x02, 0x03].map { Byte(bitPattern: $0) })
         }
 
-        // rule-codes/binary#13: a bare literal defaults to `Int`, so
-        // `bytes.append(0)` wrote eight bytes. It no longer compiles; a
-        // platform-width integer must name its endianness.
         @Test
         func `appending a platform width integer names its endianness`() {
             var bytes: [Byte] = []

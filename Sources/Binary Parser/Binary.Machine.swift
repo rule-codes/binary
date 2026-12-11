@@ -421,10 +421,6 @@
         return value
     }
 
-    /// Whether `input` has moved past `checkpoint`; leaves the position unchanged.
-    ///
-    /// `many` and `fold` stop at an element that succeeds without consuming input,
-    /// which would otherwise repeat forever.
     @inline(__always)
     private func advanced<Input: Cursor.`Protocol` & Swift::Collection>(
         _ input: inout Input,

@@ -34,7 +34,6 @@
 
     extension Parser::Parser.First.Error {
 
-        /// The end-of-input error that `fault` gives when a value of the type `typeName` is parsed.
         @inlinable
         public init(_ fault: Binary.Machine.Fault, for typeName: String) {
             switch fault {

@@ -29,7 +29,6 @@
 
     extension Binary.Base.`62`.Alphabet {
 
-        /// The 62 bytes of the alphabet, in digit order.
         public var bytes: [Byte] { encodeTable }
 
         @inlinable

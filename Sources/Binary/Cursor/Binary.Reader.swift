@@ -32,7 +32,6 @@
 
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
 
-        /// The position of the reader.
         public var index: Ordinal {
             _readerIndex
         }
@@ -72,7 +71,6 @@
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
 
         @inlinable
-        /// The number of bytes between the reader and the end of the storage.
         public var remaining: Cardinal {
 
             let reader = Int(bitPattern: _readerIndex)
@@ -186,7 +184,6 @@
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
 
         @inlinable
-        /// The bytes between the reader and the end of the storage.
         public var bytes: Swift::Span<Byte> {
             @_lifetime(borrow self)
             borrowing get {
@@ -197,6 +194,8 @@
         }
 
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: bridges to pointer-based APIs; `bytes` is the safe form, and removing this name needs its users repaired together.
         public func withUnsafeBytes<R, E: Swift::Error>(
             _ body: (UnsafeRawBufferPointer) throws(E) -> R
         ) throws(E) -> R {

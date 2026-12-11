@@ -12,13 +12,11 @@
 
     extension Binary.Base.`32` {
 
-        /// The number of characters that encode `count` bytes: with a `pad`, rounded up to a whole group of 8.
         public static func count(encoding count: Cardinal, pad: Byte?) -> Cardinal {
             let bytes = Int(clamping: count)
             return Cardinal(UInt(pad == nil ? (bytes * 8 + 4) / 5 : ((bytes + 4) / 5) * 8))
         }
 
-        /// The most bytes that `count` characters, without padding, decode to.
         public static func count(decoding count: Cardinal) -> Cardinal {
             Cardinal(UInt((Int(clamping: count) * 5) / 8))
         }
@@ -26,7 +24,6 @@
 
     extension Binary.Base.`32` {
 
-        /// Calls `emit` with each symbol of the Base 32 text of `bytes`, in order.
         internal static func encoding(
             _ bytes: borrowing Span<Byte>,
             alphabet: borrowing Alphabet,
@@ -60,7 +57,6 @@
 
     extension Binary.Base.`32` {
 
-        /// Calls `emit` with each byte of the Base 32 text `text`, in order, after skipping trailing `pad` bytes.
         internal static func decoding(
             _ text: borrowing Span<UInt8>,
             alphabet: borrowing Alphabet,

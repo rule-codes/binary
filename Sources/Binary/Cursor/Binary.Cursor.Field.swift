@@ -1,5 +1,4 @@
 #if Cursor
-    /// Which of the two positions of a ``Binary/Cursor``: the reader or the writer.
     public enum __BinaryCursorField: Sendable, Equatable {
 
         case reader
