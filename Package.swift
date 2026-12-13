@@ -13,6 +13,7 @@ let package = Package(
     ],
     products: [
         .library(name: "Binary", targets: ["Binary"]),
+        .library(name: "Binary CPU Integration", targets: ["Binary CPU Integration"]),
         .library(name: "Binary Parser", targets: ["Binary Parser"]),
         .library(
             name: "Binary Standard Library Integration",
@@ -68,6 +69,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
         .package(url: "https://github.com/rule-codes/checkpoint", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cpu", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/buffer",
             branch: "main",
@@ -100,6 +102,13 @@ let package = Package(
             dependencies: [
                 .target(name: "Binary"),
                 .product(name: "Byte", package: "byte"),
+            ]
+        ),
+        .target(
+            name: "Binary CPU Integration",
+            dependencies: [
+                .target(name: "Binary"),
+                .product(name: "CPU", package: "cpu"),
             ]
         ),
         .target(
@@ -140,6 +149,15 @@ let package = Package(
             dependencies: [
                 .target(name: "Binary"),
                 .target(name: "Binary Standard Library Integration"),
+            ]
+        ),
+        .testTarget(
+            name: "Binary CPU Integration Tests",
+            dependencies: [
+                .target(name: "Binary"),
+                .target(name: "Binary CPU Integration"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "CPU", package: "cpu"),
             ]
         ),
         .testTarget(

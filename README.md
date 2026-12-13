@@ -31,6 +31,10 @@ Use this package to decode byte input into Swift values. For a structured format
 - The `__unchecked:` variants check the same conditions with `precondition` and trap instead of throwing. Their moves add the offset with wrapping arithmetic, so an offset or a sum outside the `Swift.Int` range wraps around before the precondition runs.
 - `reset()` sets every index back to zero, which leaves a `Binary.Cursor<Storage>` with nothing readable.
 
+### Binary CPU Integration
+
+- `CPU.Timestamp` and `CPU.Integrity.Cyclic.Checksum` serialize their raw value in host byte order and append to the buffer rather than replacing it. The bytes are therefore not portable between machines of different endianness.
+
 ### Binary Parser
 
 - `Binary.Machine.choice` is ordered choice. Each alternative starts from the position where the choice began. The first alternative that succeeds commits: a later failure never backtracks into the remaining alternatives. When every alternative fails, the last alternative's fault is thrown.
