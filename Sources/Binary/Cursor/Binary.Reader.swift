@@ -194,8 +194,7 @@
         }
 
         @inlinable
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: bridges to pointer-based APIs; `bytes` is the safe form, and removing this name needs its users repaired together.
+        @unsafe
         public func withUnsafeBytes<R, E: Swift::Error>(
             _ body: (UnsafeRawBufferPointer) throws(E) -> R
         ) throws(E) -> R {
