@@ -44,7 +44,7 @@
 
     extension Binary.LEB128.Test.`Edge Case` {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `error is Sendable`() async {
             let error: Binary.LEB128.Error = .overflow(bitWidth: 8)
             let task = Task { error }
