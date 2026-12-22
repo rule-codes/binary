@@ -10,6 +10,11 @@
                 _ serializable: borrowing Self,
                 into buffer: inout Buffer
             ) where Buffer.Element == Byte
+
+            static func withSpan<R, E: Swift::Error>(
+                _ value: Self,
+                _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
+            ) throws(E) -> R
         }
     }
 
@@ -86,9 +91,9 @@
     extension StringProtocol {
 
         public init<T: Binary.Serializable>(_ value: T) {
-            var bytes: [Byte] = []
-            T.serialize(value, into: &bytes)
-            self = bytes.withUnsafeBytes { raw in unsafe Self(decoding: raw, as: UTF8.self) }
+            self = T.withSpan(value) { (span: borrowing Swift::Span<Byte>) in
+                span.withUnsafeBytes { raw in unsafe Self(decoding: raw, as: UTF8.self) }
+            }
         }
     }
 

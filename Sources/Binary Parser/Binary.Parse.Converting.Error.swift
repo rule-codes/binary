@@ -18,7 +18,7 @@
         public var description: String {
             switch self {
             case .endOfInput(let expected):
-                return "End of input: expected \(expected)"
+                return "End of input: expected " + expected
 
             case .overflow(let source):
                 return "Value \(source) cannot be represented as \(Target.self)"
