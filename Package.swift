@@ -155,7 +155,7 @@ let package = Package(
                 .target(name: "Binary"),
                 .target(name: "Binary CPU Integration"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "CPU", package: "cpu"),
+                .product(name: "CPU", package: "cpu", condition: .when(traits: ["Serializer"])),
             ]
         ),
         .testTarget(
@@ -165,7 +165,7 @@ let package = Package(
                 .target(name: "Binary Parser"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Index", package: "index"),
-                .product(name: "Machine", package: "machine"),
+                .product(name: "Machine", package: "machine", condition: .when(traits: ["Parser"])),
                 .product(name: "Span", package: "span"),
             ]
         ),
