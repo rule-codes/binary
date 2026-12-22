@@ -28,12 +28,6 @@
         }
 
         @usableFromInline
-        var captures: Machine::Machine.Capture.Store<Machine::Machine.Capture.Mode.Unchecked> {
-            get { inner.captures }
-            _modify { yield &inner.captures }
-        }
-
-        @usableFromInline
         consuming func build() -> Machine::Machine.Program<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> {
             inner.build()
         }

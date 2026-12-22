@@ -330,7 +330,7 @@
             combine: @escaping (A, B) -> C,
             in builder: inout Builder
         ) -> Expression<C> {
-            let captureID = builder.captures.insert(combine)
+            let captureID = builder.inner.captures.insert(combine)
             let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .sequence(
                 a: a.node,
                 b: b.node,
@@ -365,7 +365,7 @@
         ) -> Expression<[T]> {
             let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .many(
                 child: expr.node,
-                finalize: .init(elementType: T.self, store: &builder.captures)
+                finalize: .init(elementType: T.self, store: &builder.inner.captures)
             )
             let nodeID = builder.allocate(node)
             return Expression(node: nodeID)
@@ -381,7 +381,7 @@
             combine: @escaping (Acc, T) -> Acc,
             in builder: inout Builder
         ) -> Expression<Acc> {
-            let captureID = builder.captures.insert(combine)
+            let captureID = builder.inner.captures.insert(combine)
             let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .fold(
                 child: expr.node,
                 initial: .make(initial),
@@ -400,7 +400,7 @@
             in builder: inout Builder
         ) -> Expression<T?> {
             let wrapSome: (T) -> T? = { Swift::Optional.some($0) }
-            let captureID = builder.captures.insert(wrapSome)
+            let captureID = builder.inner.captures.insert(wrapSome)
             let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .optional(
                 child: expr.node,
                 wrapSome: .init(capture: captureID),

@@ -47,3 +47,5 @@ extension Binary.Endianness {
 #if !hasFeature(Embedded)
     extension Binary.Endianness: Swift::Codable {}
 #endif
+
+extension Binary.Endianness: Swift.Sendable {}

@@ -25,7 +25,7 @@
             _ transform: @escaping (Output) -> T,
             in builder: inout Binary.Machine.Builder
         ) -> Binary.Machine.Expression<T> {
-            let captureID = builder.captures.insert(transform)
+            let captureID = builder.inner.captures.insert(transform)
             let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .map(
                 child: self.node,
                 transform: .init(capture: captureID)
@@ -39,7 +39,7 @@
             _ transform: @escaping (Output) throws(Binary.Machine.Fault) -> T,
             in builder: inout Binary.Machine.Builder
         ) -> Binary.Machine.Expression<T> {
-            let captureID = builder.captures.insert(transform)
+            let captureID = builder.inner.captures.insert(transform)
             let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .tryMap(
                 child: self.node,
                 transform: .init(capture: captureID)
