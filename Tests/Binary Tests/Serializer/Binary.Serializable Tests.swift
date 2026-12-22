@@ -68,6 +68,25 @@
         }
     }
 
+    private struct Bracketed: Binary.Serializable, RawRepresentable {
+        let text: String
+    }
+
+    extension Bracketed {
+        var rawValue: String { text }
+
+        init(rawValue: String) {
+            self.init(text: rawValue)
+        }
+
+        static func serialize<Buffer>(_ value: Self, into buffer: inout Buffer)
+        where Buffer: RangeReplaceableCollection, Buffer.Element == Byte {
+            buffer.append(Byte(bitPattern: UInt8(ascii: "<")))
+            buffer.append(contentsOf: value.text.utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(Byte(bitPattern: UInt8(ascii: ">")))
+        }
+    }
+
     @Suite
     struct `Binary.Serializable Tests` {
         @Suite struct Unit {}
@@ -77,6 +96,19 @@
     }
 
     extension `Binary.Serializable Tests`.Unit {
+
+        @Test
+        func `a raw representable type gives its string from its own serializer`() {
+            #expect(String(Bracketed(text: "a")) == "<a>")
+        }
+
+        @Test
+        func `a raw representable type gives its span from its own serializer`() {
+            let count = Bracketed(text: "a").withSpan { (span: borrowing Span<Byte>) in
+                span.count
+            }
+            #expect(count == 3)
+        }
 
         @Test
         func `serialize into byte array using serialize(into:)`() {

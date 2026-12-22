@@ -132,33 +132,6 @@
         }
     }
 
-    extension Binary.Serializable where Self: RawRepresentable, Self.RawValue == [Byte] {
-
-        public static func withSpan<R, E: Swift::Error>(
-            _ value: Self,
-            _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
-        ) throws(E) -> R {
-
-            let bytes = value.rawValue
-            return try body(bytes.span)
-        }
-    }
-
-    extension Binary.Serializable where Self: RawRepresentable, Self.RawValue: StringProtocol {
-
-        public static func withSpan<R, E: Swift::Error>(
-            _ value: Self,
-            _ body: (borrowing Swift::Span<Byte>) throws(E) -> R
-        ) throws(E) -> R {
-
-            let raw = value.rawValue
-            let utf8: ContiguousArray<Byte> = ContiguousArray(
-                raw.utf8.lazy.map(Byte.init(bitPattern:))
-            )
-            return try body(utf8.span)
-        }
-    }
-
     extension Binary.Serializable where Self: RawRepresentable, Self.RawValue: FixedWidthInteger {
 
         @inlinable
