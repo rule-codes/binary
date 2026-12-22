@@ -26,7 +26,7 @@
             _ bytes: Bytes
         ) throws(P.Failure) -> (value: P.Output, count: Index<Byte>.Count)
         where Bytes.Element == Byte {
-            var input = Swift::Array(bytes)[...]
+            var input = Swift::Array(bytes)[0...]
             let value = try parser.parse(&input)
             let consumed = Index<Byte>.Count(Cardinal(UInt(input.startIndex)))
             return (value: value, count: consumed)
@@ -40,7 +40,7 @@
             _ bytes: Bytes
         ) throws(Either<P.Failure, Binary.Parse.Error>) -> P.Output
         where Bytes.Element == Byte {
-            var input = Swift::Array(bytes)[...]
+            var input = Swift::Array(bytes)[0...]
             let value: P.Output
             do throws(P.Failure) {
                 value = try parser.parse(&input)

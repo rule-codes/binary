@@ -25,7 +25,7 @@
 
         @inlinable
         public func parse(_ bytes: [Byte]) throws(Binary::Binary.Machine.Fault) -> Value {
-            var input = bytes[...]
+            var input = bytes[0...]
             let value = try _parse(&input)
             let remaining = input.count
             guard remaining == .zero else {

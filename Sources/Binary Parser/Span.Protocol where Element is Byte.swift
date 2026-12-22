@@ -49,7 +49,7 @@
             for index in source.indices {
                 bytes.append(source[index])
             }
-            var input = bytes[...]
+            var input = bytes[0...]
             let value = try parser.parse(&input)
             return (value: value, count: Index<Byte>.Count(Cardinal(UInt(bytes.count - input.count))))
         }

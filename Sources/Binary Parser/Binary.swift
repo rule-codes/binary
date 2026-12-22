@@ -9,7 +9,7 @@
             _ bytes: [Byte],
             _ body: (inout ArraySlice<Byte>) throws(E) -> T
         ) throws(E) -> T {
-            var input = bytes[...]
+            var input = bytes[0...]
             return try body(&input)
         }
 
@@ -18,7 +18,7 @@
             _ bytes: Bytes,
             _ body: (inout ArraySlice<Byte>) throws(E) -> T
         ) throws(E) -> T where Bytes: Swift::Collection, Bytes.Element == Byte {
-            var input = Array(bytes)[...]
+            var input = Array(bytes)[0...]
             return try body(&input)
         }
 
@@ -27,7 +27,7 @@
             _ string: some StringProtocol,
             _ body: (inout ArraySlice<Byte>) throws(E) -> T
         ) throws(E) -> T {
-            var input = [Byte](utf8: String(string))[...]
+            var input = [Byte](utf8: String(string))[0...]
             return try body(&input)
         }
     }
