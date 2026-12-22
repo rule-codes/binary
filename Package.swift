@@ -68,7 +68,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/vector", branch: "main"),
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
-        .package(url: "https://github.com/rule-codes/checkpoint", branch: "main"),
         .package(url: "https://github.com/rule-codes/cpu", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/buffer",
@@ -119,7 +118,6 @@ let package = Package(
                 .product(name: "Buffer Sharing", package: "buffer", condition: .when(traits: ["Parser"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Parser"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Parser"])),
-                .product(name: "Checkpoint", package: "checkpoint", condition: .when(traits: ["Parser"])),
                 .product(name: "Cursor", package: "cursor", condition: .when(traits: ["Parser"])),
                 .product(name: "Either", package: "either", condition: .when(traits: ["Parser"])),
                 .product(name: "Graph", package: "graph", condition: .when(traits: ["Parser"])),
@@ -167,7 +165,6 @@ let package = Package(
                 .target(name: "Binary Parser"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Index", package: "index"),
-                .product(name: "Index Test Support", package: "index"),
                 .product(name: "Machine", package: "machine"),
                 .product(name: "Span", package: "span"),
             ]
