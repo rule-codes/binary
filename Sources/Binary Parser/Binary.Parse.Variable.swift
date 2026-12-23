@@ -85,4 +85,8 @@
             return result
         }
     }
+
+    extension Binary.Parse.Variable: Swift.Sendable where T: Swift.Sendable {}
+    extension Binary.Parse.Variable: Swift.Equatable where T: Swift.Equatable {}
+    extension Binary.Parse.Variable: Swift.Hashable where T: Swift.Hashable {}
 #endif

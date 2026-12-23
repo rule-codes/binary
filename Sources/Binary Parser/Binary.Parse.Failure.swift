@@ -3,7 +3,7 @@
 
     extension Binary.Parse {
 
-        public enum Failure: Swift::Error, Sendable, Equatable {
+        public enum Failure: Swift::Error, Equatable {
 
             case insufficient(needed: Int)
 
@@ -12,4 +12,6 @@
             case outOfRange
         }
     }
+
+    extension Binary.Parse.Failure: Swift.Hashable {}
 #endif

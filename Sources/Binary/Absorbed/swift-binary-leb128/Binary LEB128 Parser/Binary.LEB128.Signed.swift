@@ -38,4 +38,7 @@
             }
         }
     }
+
+    extension Binary.LEB128.Signed: Swift.Equatable where T: Swift.Equatable {}
+    extension Binary.LEB128.Signed: Swift.Hashable where T: Swift.Hashable {}
 #endif

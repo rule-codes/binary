@@ -28,4 +28,7 @@
             Property<Binary.Base.Encode, Self>(.init())
         }
     }
+
+    extension Binary.Base.`85`: Swift.Equatable {}
+    extension Binary.Base.`85`: Swift.Hashable {}
 #endif

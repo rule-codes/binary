@@ -25,4 +25,7 @@
             }
         }
     }
+
+    extension Binary.Parse.Converting.Error: Swift.Equatable where Source: Swift.Equatable, Target: Swift.Equatable {}
+    extension Binary.Parse.Converting.Error: Swift.Hashable where Source: Swift.Hashable, Target: Swift.Hashable {}
 #endif

@@ -6,9 +6,11 @@
 
     extension Binary.Parse {
 
-        public enum Error: Swift::Error, Sendable, Equatable {
+        public enum Error: Swift::Error, Equatable {
 
             case end(remaining: Index<Byte>.Count)
         }
     }
+
+    extension Binary.Parse.Error: Swift.Hashable {}
 #endif

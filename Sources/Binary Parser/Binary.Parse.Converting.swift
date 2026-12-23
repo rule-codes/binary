@@ -58,4 +58,8 @@
             return targetValue
         }
     }
+
+    extension Binary.Parse.Converting: Swift.Sendable where Source: Swift.Sendable, Target: Swift.Sendable {}
+    extension Binary.Parse.Converting: Swift.Equatable where Source: Swift.Equatable, Target: Swift.Equatable {}
+    extension Binary.Parse.Converting: Swift.Hashable where Source: Swift.Hashable, Target: Swift.Hashable {}
 #endif

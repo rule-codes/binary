@@ -48,4 +48,8 @@
             return Binary.Machine.Expression(node: nodeID)
         }
     }
+
+    extension Binary.Machine.Expression: Swift.Sendable where Output: Swift.Sendable {}
+    extension Binary.Machine.Expression: Swift.Equatable where Output: Swift.Equatable {}
+    extension Binary.Machine.Expression: Swift.Hashable where Output: Swift.Hashable {}
 #endif

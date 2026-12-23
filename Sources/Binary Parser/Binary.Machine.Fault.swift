@@ -8,7 +8,7 @@
 
     extension Binary.Machine {
 
-        public enum Fault: Swift::Error, Sendable, Equatable {
+        public enum Fault: Swift::Error, Equatable {
 
             case insufficientBytes(need: Index<Byte>.Count, have: Index<Byte>.Count)
 
@@ -81,4 +81,6 @@
             }
         }
     }
+
+    extension Binary.Machine.Fault: Swift.Hashable {}
 #endif

@@ -15,4 +15,8 @@
             }
         }
     }
+
+    extension Binary.Machine.Reference: Swift.Sendable where Output: Swift.Sendable {}
+    extension Binary.Machine.Reference: Swift.Equatable where Output: Swift.Equatable {}
+    extension Binary.Machine.Reference: Swift.Hashable where Output: Swift.Hashable {}
 #endif
