@@ -1,5 +1,6 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Binary
+    import Byte
     import Binary_Parser
     import Parser
     import Benchmark
@@ -122,6 +123,16 @@
         func `a parser error from a fault allocates its message`() {
             Self.record("Parser::Parser.First.Error.init(_:for:)", expected: 1) {
                 Benchmark.consume(Parser::Parser.First.Error(Binary.Machine.Fault.leb128Overflow, for: "a"))
+            }
+        }
+
+        @Test
+        func `parsing a string copies its bytes for the body`() {
+            Self.record(
+                "Binary.parse(_: some StringProtocol, _: (inout ArraySlice<Byte>) throws(E) -> T)",
+                expected: 1
+            ) {
+                Benchmark.consume(Binary.parse("A") { (input: inout ArraySlice<Byte>) in input.count })
             }
         }
     }
