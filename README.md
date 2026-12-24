@@ -11,7 +11,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/binary", branch: "main")`
 - `.product(name: "Binary", package: "binary")`
 - `.product(name: "Binary CPU Integration", package: "binary")`
-- `.product(name: "Binary Parser", package: "binary")`
+- `.product(name: "Binary Parser", package: "binary")`, which needs `traits: ["Parser"]` on the `.package` line
 - `.product(name: "Binary Standard Library Integration", package: "binary")`
 
 ## Products
