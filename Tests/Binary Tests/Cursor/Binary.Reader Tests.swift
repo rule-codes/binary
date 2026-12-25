@@ -346,6 +346,45 @@
             #expect(other == -128)
         }
 
+        @Test
+        func `a reader over stated bounds reads between them alone`() throws {
+            let bytes: [Byte] = [1, 2, 3, 4, 5].map { Byte(bitPattern: $0) }
+            var reader = try Binary.Reader(storage: bytes.span, start: 1, end: 3)
+            let count = reader.count
+            #expect(count == 2)
+            let value = try reader.integer(UInt16.self, endianness: .big)
+            #expect(value == 0x0203)
+            let ended = reader.isAtEnd
+            #expect(ended)
+        }
+
+        @Test
+        func `bounds outside the storage or reversed are refused`() {
+            let bytes: [Byte] = [1, 2, 3].map { Byte(bitPattern: $0) }
+            #expect(throws: (any Swift.Error).self) {
+                _ = try Binary.Reader(storage: bytes.span, start: 0, end: 4).count
+            }
+            #expect(throws: (any Swift.Error).self) {
+                _ = try Binary.Reader(storage: bytes.span, start: 2, end: 1).count
+            }
+        }
+
+        #if LEB128
+            @Test(.timeLimit(.minutes(1)))
+            func `a generic integer type reads LEB128 by its signedness`() throws {
+                func read<Integer: Swift::FixedWidthInteger>(
+                    _: Integer.Type,
+                    _ bytes: [Byte]
+                ) throws -> Integer {
+                    var reader = Binary.Reader(storage: bytes.span)
+                    return try reader.leb128(Integer.self)
+                }
+                let bytes = [Byte(bitPattern: 0x7F)]
+                #expect(try read(Int8.self, bytes) == -1)
+                #expect(try read(UInt8.self, bytes) == 127)
+            }
+        #endif
+
         #if LEB128
             @Test
             func `LEB128 numbers are read, and a cut one is refused without moving`() throws {

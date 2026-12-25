@@ -34,7 +34,7 @@
 
             @inlinable
             @_lifetime(copy storage)
-            internal init(storage: consuming Storage, start: Ordinal, end: Ordinal) {
+            internal init(_unchecked storage: consuming Storage, start: Ordinal, end: Ordinal) {
                 self.storage = storage
                 self._start = start
                 self._end = end
@@ -91,6 +91,32 @@
             self._readerIndex = readerIndex
         }
     }
+
+    extension Binary.Reader where Storage: ~Copyable & ~Escapable {
+
+        @inlinable
+        @_lifetime(copy storage)
+        public init(
+            storage: consuming Storage,
+            start: Ordinal,
+            end: Ordinal
+        ) throws(Binary.Reader<Storage>.Error) {
+            let byteCount = storage.span.count
+            guard let lower = Int(exactly: start), let upper = Int(exactly: end) else {
+                throw .overflow
+            }
+            guard upper <= byteCount else {
+                throw .bounds(value: upper, lower: 0, upper: byteCount)
+            }
+            guard lower <= upper else {
+                throw .bounds(value: lower, lower: 0, upper: upper)
+            }
+            self.init(_unchecked: storage, start: start, end: end)
+        }
+    }
+
+    extension Binary.Reader: Swift::Sendable
+    where Storage: Swift::Sendable & ~Copyable & ~Escapable {}
 
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
 
@@ -264,7 +290,7 @@
             _ count: Cardinal
         ) throws(Binary.Reader<Storage>.Error) -> Binary.Reader<Storage> {
             let next = try _index(after: count)
-            let piece = Binary.Reader(storage: storage, start: _readerIndex, end: next)
+            let piece = Binary.Reader(_unchecked: storage, start: _readerIndex, end: next)
             _readerIndex = next
             return piece
         }
@@ -305,7 +331,7 @@
         extension Binary.Reader where Storage: ~Copyable & ~Escapable {
 
             @inlinable
-            public mutating func leb128<Integer: UnsignedInteger & Swift::FixedWidthInteger>(
+            public mutating func leb128<Integer: Swift::FixedWidthInteger>(
                 _: Integer.Type = Integer.self
             ) throws(Binary.LEB128.Error) -> Integer {
                 var result: Integer = 0
@@ -314,25 +340,11 @@
                 while position < Int(bitPattern: _end) {
                     let byte = storage.span[position].bitPattern
                     position += 1
-                    if try Binary.LEB128.Decode.unsigned(byte: byte, into: &result, shift: &shift) {
-                        _readerIndex = Ordinal(UInt(position))
-                        return result
-                    }
-                }
-                throw .unterminated
-            }
-
-            @inlinable
-            public mutating func leb128<Integer: SignedInteger & Swift::FixedWidthInteger>(
-                _: Integer.Type = Integer.self
-            ) throws(Binary.LEB128.Error) -> Integer {
-                var result: Integer = 0
-                var shift = 0
-                var position = Int(bitPattern: _readerIndex)
-                while position < Int(bitPattern: _end) {
-                    let byte = storage.span[position].bitPattern
-                    position += 1
-                    if try Binary.LEB128.Decode.signed(byte: byte, into: &result, shift: &shift) {
+                    let done =
+                        Integer.isSigned
+                        ? try Binary.LEB128.Decode.signed(byte: byte, into: &result, shift: &shift)
+                        : try Binary.LEB128.Decode.unsigned(byte: byte, into: &result, shift: &shift)
+                    if done {
                         _readerIndex = Ordinal(UInt(position))
                         return result
                     }
