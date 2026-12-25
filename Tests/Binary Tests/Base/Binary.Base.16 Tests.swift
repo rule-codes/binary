@@ -1,42 +1,28 @@
 #if Base
     import Binary
     import Byte
+    import Cardinal
+    import Ordinal
     import Testing
 
-    enum `Binary.Base.16 Tests` {}
+    @Suite struct `Binary.Base.16 Tests` {
+        static let alphabet = Binary.Base.`16`.Alphabet("0123456789ABCDEF")
 
-    extension `Binary.Base.16 Tests` {
-        @Suite
-        struct `Base 16 preserves byte values` {
+        @Test func `two symbols stand for one byte, there and back`() throws {
+            let bytes = ([0xDE, 0xAD, 0xBE, 0xEF] as [UInt8]).map(Byte.init(bitPattern:))
 
-            static let hexAlphabet: [Byte] = "0123456789ABCDEF".utf8.map(Byte.init(bitPattern:))
+            #expect(Self.alphabet.encode(bytes) == "DEADBEEF")
+            #expect(try Self.alphabet.decode("DEADBEEF") == bytes)
+            #expect(Self.alphabet.encode([]).isEmpty)
+        }
 
-            @Test
-            func `Hex round-trip on DEAD BE EF`() {
-                let bytes = ([0xDE, 0xAD, 0xBE, 0xEF] as [UInt8]).map(Byte.init(bitPattern:))
-                let encoded = Binary.Base.`16`.encode(bytes, alphabet: Self.hexAlphabet)
-                #expect(encoded == "DEADBEEF")
+        @Test func `an odd number of symbols is refused with its length`() {
+            #expect(throws: Binary.Base.Decode.Error.length(3)) { try Self.alphabet.decode("ABC") }
+        }
 
-                let decoded = Binary.Base.`16`.decode(encoded, alphabet: Self.hexAlphabet)
-                #expect(decoded == bytes)
-            }
-
-            @Test
-            func `Decode rejects odd-length input`() {
-                let result = Binary.Base.`16`.decode("ABC", alphabet: Self.hexAlphabet)
-                #expect(result == nil)
-            }
-
-            @Test
-            func `Decode rejects invalid character`() {
-                let result = Binary.Base.`16`.decode("DE!F", alphabet: Self.hexAlphabet)
-                #expect(result == nil)
-            }
-
-            @Test
-            func `Empty bytes encode to empty string`() {
-                let encoded = Binary.Base.`16`.encode([] as [Byte], alphabet: Self.hexAlphabet)
-                #expect(encoded.isEmpty)
+        @Test func `a byte outside the alphabet is refused with its place`() {
+            #expect(throws: Binary.Base.Decode.Error.character(Byte(bitPattern: 0x21), at: 2)) {
+                try Self.alphabet.decode("DE!F")
             }
         }
     }

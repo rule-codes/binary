@@ -79,6 +79,12 @@
                 #expect(Binary.Base.`62`.decode.isValid(Byte(bitPattern: UInt8(ascii: "Z"))) == true)
                 #expect(Binary.Base.`62`.decode.isValid(Byte(bitPattern: UInt8(ascii: " "))) == false)
             }
+
+            @Test
+            func `A byte is judged against a given alphabet`() {
+                #expect(Binary.Base.`62`.decode.isValid(Byte(bitPattern: UInt8(ascii: "a")), alphabet: .gmp))
+                #expect(!Binary.Base.`62`.decode.isValid(Byte(bitPattern: UInt8(ascii: "!")), alphabet: .gmp))
+            }
         }
     }
 #endif

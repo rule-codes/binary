@@ -1,11 +1,15 @@
 #if Base
+    public import Byte
+    public import Cardinal
+    public import Ordinal
+
     extension Binary.Base.Decode {
 
-        public enum Error: Swift.Error, Equatable {
+        @frozen public enum Error: Swift.Error, Hashable {
 
-            case character(at: Int)
+            case length(Cardinal)
+
+            case character(Byte, at: Ordinal)
         }
     }
-
-    extension Binary.Base.Decode.Error: Swift.Hashable {}
 #endif

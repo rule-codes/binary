@@ -6,10 +6,103 @@
     import Testing
 
     extension Allocations {
+        static let hex = Binary.Base.`16`.Alphabet("0123456789abcdef")
+        static let octets: [Byte] = [UInt8]([1, 2, 3]).map(Byte.init(bitPattern:))
+        static let symbols: [Byte] = [Byte](utf8: "010203")
+
         @Test
-        func `a base 32 alphabet from a string allocates nothing`() {
-            Self.record("Binary.Base.`32`.Alphabet.init(_: String)", expected: 0) {
-                Benchmark.consume(Binary.Base.`32`.Alphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"))
+        func `an alphabet allocates its one table`() {
+            Self.record("Binary.Base.Alphabet.init(_: String, `case`: Binary.Base.Sensitivity)", expected: 1) {
+                Benchmark.consume(Binary.Base.`64`.Alphabet("./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"))
+            }
+        }
+
+        @Test
+        func `an alphabet from a span allocates its one table`() {
+            let symbols = [Byte](utf8: "0123456789abcdef")
+            Self.record("Binary.Base.Alphabet.init(_: Swift::Span<Byte>, `case`: Binary.Base.Sensitivity)", expected: 1) {
+                Benchmark.consume(Binary.Base.`16`.Alphabet(symbols.span))
+            }
+        }
+
+        @Test
+        func `the symbols of an alphabet are one array`() {
+            Self.record("Binary.Base.Alphabet.symbols", expected: 1) { Benchmark.consume(Self.hex.symbols) }
+        }
+
+        @Test
+        func `a symbol and its value allocate nothing`() {
+            Self.record("Binary.Base.Alphabet.symbol(of:)", expected: 0) { Benchmark.consume(Self.hex.symbol(of: 3)) }
+            Self.record("Binary.Base.Alphabet.value(of:)", expected: 0) { Benchmark.consume(Self.hex.value(of: Byte(bitPattern: 0x30))) }
+        }
+
+        @Test
+        func `the sizes of text and bytes allocate nothing`() {
+            Self.record("Binary.Base.Alphabet.length(encoding:pad:)", expected: 0) { Benchmark.consume(Self.hex.length(encoding: 3)) }
+            Self.record("Binary.Base.Alphabet.capacity(decoding:)", expected: 0) { Benchmark.consume(Self.hex.capacity(decoding: 6)) }
+        }
+
+        @Test
+        func `writing text allocates the text alone`() {
+            Self.record("Binary.Base.Alphabet.encode(_: some Swift::Collection<Byte>, pad: Byte?)", expected: 0) {
+                Benchmark.consume(Self.hex.encode(Self.octets))
+            }
+            var text = ""
+            Self.record("Binary.Base.Alphabet.encode(_: some Swift::Collection<Byte>, into: inout String, pad: Byte?)", expected: 0) {
+                Benchmark.consume(Self.hex.encode(Self.octets, into: &text))
+            }
+            Self.record("Binary.Base.Alphabet.encode(_: some Swift::Collection<Byte>, pad: Byte?, each: (Swift::Span<Byte>) -> Void)", expected: 0) {
+                Self.hex.encode(Self.octets) { Benchmark.consume($0.count) }
+            }
+        }
+
+        @Test
+        func `writing text into memory allocates that memory alone`() {
+            Self.record("Binary.Base.Alphabet.encode(_: some Swift::Collection<Byte>, into: inout Swift::OutputSpan<Byte>, pad: Byte?)", expected: 1) {
+                Benchmark.consume([Byte](capacity: 8) { Self.hex.encode(Self.octets, into: &$0) })
+            }
+            Self.record("Binary.Base.Alphabet.encode(_: Swift::Span<Byte>, into: inout Swift::OutputSpan<Byte>, pad: Byte?)", expected: 1) {
+                Benchmark.consume([Byte](capacity: 8) { Self.hex.encode(Self.octets.span, into: &$0) })
+            }
+        }
+
+        @Test
+        func `reading text allocates the bytes alone`() throws {
+            Self.record("Binary.Base.Alphabet.decode(_: some Swift::Collection<Byte>, padding: Binary.Base.Padding, trailing: Binary.Base.Trailing, skipping: (Byte) -> Bool)", expected: 1) {
+                do throws(Binary.Base.Decode.Error) { Benchmark.consume(try Self.hex.decode(Self.symbols)) } catch { Issue.record(error) }
+            }
+            Self.record("Binary.Base.Alphabet.decode(_: some StringProtocol, padding: Binary.Base.Padding, trailing: Binary.Base.Trailing, skipping: (Byte) -> Bool)", expected: 1) {
+                do throws(Binary.Base.Decode.Error) { Benchmark.consume(try Self.hex.decode("010203")) } catch { Issue.record(error) }
+            }
+            Self.record(
+                "Binary.Base.Alphabet.decode(_: Swift::Span<Byte>, into: inout Swift::OutputSpan<Byte>, padding: Binary.Base.Padding, trailing: Binary.Base.Trailing, skipping: (Byte) -> Bool)",
+                expected: 1
+            ) {
+                do throws(Binary.Base.Decode.Error) {
+                    Benchmark.consume(
+                        try [Byte](capacity: 8) { output throws(Binary.Base.Decode.Error) in
+                            try Self.hex.decode(Self.symbols.span, into: &output)
+                        }
+                    )
+                } catch {
+                    Issue.record(error)
+                }
+            }
+        }
+
+        @Test
+        func `reading text piece by piece allocates nothing`() {
+            Self.record(
+                "Binary.Base.Alphabet.decode(_: some Swift::Collection<Byte>, padding: Binary.Base.Padding, trailing: Binary.Base.Trailing, skipping: (Byte) -> Bool, each: (Swift::Span<Byte>) -> Void)",
+                expected: 0
+            ) {
+                do throws(Binary.Base.Decode.Error) { try Self.hex.decode(Self.symbols) { Benchmark.consume($0.count) } } catch { Issue.record(error) }
+            }
+            Self.record(
+                "Binary.Base.Alphabet.decode(_: some StringProtocol, padding: Binary.Base.Padding, trailing: Binary.Base.Trailing, skipping: (Byte) -> Bool, each: (Swift::Span<Byte>) -> Void)",
+                expected: 0
+            ) {
+                do throws(Binary.Base.Decode.Error) { try Self.hex.decode("010203") { Benchmark.consume($0.count) } } catch { Issue.record(error) }
             }
         }
 
@@ -18,14 +111,6 @@
             let alphabet: [Byte] = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`".utf8.map(Byte.init(bitPattern:))
             Self.record("Binary.Base.`62`.Alphabet.init(_:)", expected: 1) {
                 Benchmark.consume(Binary.Base.`62`.Alphabet(alphabet))
-            }
-        }
-
-        @Test
-        func `decoding base 16 with an alphabet`() {
-            let alphabet: [Byte] = "!#$%&'()*+,-./01".utf8.map(Byte.init(bitPattern:))
-            Self.record("Property.callAsFunction(_: String, alphabet: [Byte]) where Base == Binary.Base.`16`, Tag == Binary.Base.Decode", expected: 3) {
-                Benchmark.consume(Binary.Base.`16`.decode("!!##", alphabet: alphabet))
             }
         }
 
@@ -50,32 +135,6 @@
             let alphabet: [Byte] = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvw".utf8.map(Byte.init(bitPattern:))
             Self.record("Property.callAsFunction(_: String, alphabet: [Byte]) where Base == Binary.Base.`85`, Tag == Binary.Base.Decode", expected: 1) {
                 Benchmark.consume(Binary.Base.`85`.decode("!!!!!", alphabet: alphabet))
-            }
-        }
-
-        @Test
-        func `decoding base 64 with an alphabet`() {
-            let alphabet: [Byte] = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`ab".utf8.map(Byte.init(bitPattern:))
-            Self.record("Property.callAsFunction(_: String, alphabet: [Byte], pad: Byte?)", expected: 3) {
-                Benchmark.consume(Binary.Base.`64`.decode("!!!!", alphabet: alphabet, pad: nil))
-            }
-        }
-
-        @Test
-        func `encoding base 16 with an alphabet`() {
-            let alphabet: [Byte] = "!#$%&'()*+,-./01".utf8.map(Byte.init(bitPattern:))
-            let bytes: [Byte] = [UInt8]([1, 2]).map(Byte.init(bitPattern:))
-            Self.record("Property.callAsFunction(_: [Byte], alphabet: [Byte])", expected: 2) {
-                Benchmark.consume(Binary.Base.`16`.encode(bytes, alphabet: alphabet))
-            }
-        }
-
-        @Test
-        func `encoding base 64 with an alphabet`() {
-            let alphabet: [Byte] = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`ab".utf8.map(Byte.init(bitPattern:))
-            let bytes: [Byte] = [UInt8]([1, 2]).map(Byte.init(bitPattern:))
-            Self.record("Property.callAsFunction(_: [Byte], alphabet: [Byte], pad: Byte?)", expected: 2) {
-                Benchmark.consume(Binary.Base.`64`.encode(bytes, alphabet: alphabet, pad: nil))
             }
         }
 

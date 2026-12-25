@@ -1,34 +1,11 @@
 #if Base
     extension Binary.Base {
 
-        public struct `64`: Sendable {
-
-            public init() {}
-        }
+        public enum `64` {}
     }
-#endif
-
-#if Base
-    public import Property
 
     extension Binary.Base.`64` {
 
-        public static var decode: Property<Binary.Base.Decode, Self> {
-            Property<Binary.Base.Decode, Self>(.init())
-        }
+        public typealias Alphabet = Binary.Base.Alphabet<6>
     }
-#endif
-
-#if Base
-    public import Property
-
-    extension Binary.Base.`64` {
-
-        public static var encode: Property<Binary.Base.Encode, Self> {
-            Property<Binary.Base.Encode, Self>(.init())
-        }
-    }
-
-    extension Binary.Base.`64`: Swift.Equatable {}
-    extension Binary.Base.`64`: Swift.Hashable {}
 #endif
