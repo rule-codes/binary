@@ -41,9 +41,18 @@ extension Swift::FixedWidthInteger {
     ) {
         let size = MemoryLayout<Self>.size
         guard bytes.count == size else { return nil }
+        self.init(_assembling: bytes, endianness: endianness)
+    }
+
+    @inlinable
+    internal init(
+        _assembling bytes: borrowing Swift::Span<Byte>,
+        endianness: Binary.Endianness
+    ) {
+        let count = bytes.count
         var result: Self = 0
-        for position in (0..<size) {
-            let index = endianness == .little ? position : size - 1 - position
+        for position in 0..<count {
+            let index = endianness == .little ? position : count - 1 - position
             result |=
                 Self(truncatingIfNeeded: bytes[position].bitPattern)
                 &<< Self(truncatingIfNeeded: index &* 8)

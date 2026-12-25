@@ -267,4 +267,100 @@
             }
         }
     }
+
+    extension `Binary.Reader Tests`.`Edge Case` {
+
+        @Test
+        func `a piece reads no byte past its end and no byte before its start`() throws {
+            let bytes: [Byte] = [1, 2, 3, 4, 5].map { Byte(bitPattern: $0) }
+            var reader = Binary.Reader(storage: bytes.span)
+            _ = try reader.byte()
+            var piece = try reader.split(2)
+
+            let rest = try reader.byte().bitPattern
+            #expect(rest == 4)
+
+            let count = piece.count
+            #expect(count == 2)
+            let first = try piece.byte().bitPattern
+            #expect(first == 2)
+            #expect(throws: Binary.Reader<Swift::Span<Byte>>.Error.bounds(value: 4, lower: 1, upper: 3)) {
+                _ = try piece.integer(UInt16.self, endianness: .big)
+            }
+            #expect(throws: Binary.Reader<Swift::Span<Byte>>.Error.self) {
+                try piece.move(to: 0)
+            }
+            let index = piece.index
+            #expect(index == 2)
+            piece.reset()
+            let again = piece.index
+            #expect(again == 1)
+        }
+
+        @Test
+        func `a split past the end is refused and leaves the reader where it was`() {
+            let bytes: [Byte] = [Byte(bitPattern: 1)]
+            var reader = Binary.Reader(storage: bytes.span)
+            #expect(throws: Binary.Reader<Swift::Span<Byte>>.Error.bounds(value: 2, lower: 0, upper: 1)) {
+                _ = try reader.split(2)
+            }
+            let index = reader.index
+            #expect(index == 0)
+        }
+
+        @Test
+        func `a size the type cannot hold is refused`() {
+            let bytes: [Byte] = [1, 2, 3].map { Byte(bitPattern: $0) }
+            var reader = Binary.Reader(storage: bytes.span)
+            #expect(throws: Binary.Reader<Swift::Span<Byte>>.Error.width(byteCount: 3, bitWidth: 16)) {
+                _ = try reader.integer(UInt16.self, byteCount: 3, endianness: .big)
+            }
+            #expect(throws: Binary.Reader<Swift::Span<Byte>>.Error.width(byteCount: 0, bitWidth: 16)) {
+                _ = try reader.integer(UInt16.self, byteCount: 0, endianness: .big)
+            }
+        }
+    }
+
+    extension `Binary.Reader Tests`.Unit {
+
+        @Test
+        func `integers are read in the stated size and byte order`() throws {
+            let bytes: [Byte] = [0x01, 0x02, 0x03, 0x01, 0x02, 0x03, 0xFF, 0xFE]
+                .map { Byte(bitPattern: $0) }
+            var reader = Binary.Reader(storage: bytes.span)
+            let big = try reader.integer(UInt32.self, byteCount: 3, endianness: .big)
+            #expect(big == 0x010203)
+            let little = try reader.integer(UInt32.self, byteCount: 3, endianness: .little)
+            #expect(little == 0x030201)
+            let negative = try reader.integer(Int16.self, endianness: .big)
+            #expect(negative == -2)
+        }
+
+        @Test
+        func `a signed integer of fewer bytes keeps its sign`() throws {
+            let bytes: [Byte] = [Byte(bitPattern: 0xFF), Byte(bitPattern: 0x80)]
+            var reader = Binary.Reader(storage: bytes.span)
+            let value = try reader.integer(Int64.self, byteCount: 1, endianness: .little)
+            #expect(value == -1)
+            let other = try reader.integer(Int32.self, byteCount: 1, endianness: .big)
+            #expect(other == -128)
+        }
+
+        #if LEB128
+            @Test
+            func `LEB128 numbers are read, and a cut one is refused without moving`() throws {
+                let bytes: [Byte] = [0xE5, 0x8E, 0x26, 0x7F, 0x80].map { Byte(bitPattern: $0) }
+                var reader = Binary.Reader(storage: bytes.span)
+                let unsigned = try reader.leb128(UInt32.self)
+                #expect(unsigned == 624485)
+                let signed = try reader.leb128(Int32.self)
+                #expect(signed == -1)
+                #expect(throws: Binary.LEB128.Error.unterminated) {
+                    _ = try reader.leb128(UInt32.self)
+                }
+                let index = reader.index
+                #expect(index == 4)
+            }
+        #endif
+    }
 #endif

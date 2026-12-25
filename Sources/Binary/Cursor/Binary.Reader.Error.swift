@@ -4,6 +4,8 @@
         case bounds(value: Int, lower: Int, upper: Int)
 
         case overflow
+
+        case width(byteCount: Int, bitWidth: Int)
     }
 
     extension Binary.Reader where Storage: ~Copyable & ~Escapable {
@@ -20,6 +22,9 @@
 
             case .overflow:
                 return "readerIndex arithmetic overflow"
+
+            case .width(let byteCount, let bitWidth):
+                return "\(byteCount) bytes are no integer of \(bitWidth) bits"
             }
         }
     }

@@ -14,7 +14,10 @@
             public let storage: Storage
 
             @usableFromInline
-            internal let _count: Cardinal
+            internal let _start: Ordinal
+
+            @usableFromInline
+            internal let _end: Ordinal
 
             @usableFromInline
             internal var _readerIndex: Ordinal
@@ -24,8 +27,18 @@
             public init(storage: consuming Storage) {
                 let byteCount = storage.span.count
                 self.storage = storage
-                self._count = Cardinal(UInt(byteCount))
+                self._start = .zero
+                self._end = Ordinal(UInt(byteCount))
                 self._readerIndex = .zero
+            }
+
+            @inlinable
+            @_lifetime(copy storage)
+            internal init(storage: consuming Storage, start: Ordinal, end: Ordinal) {
+                self.storage = storage
+                self._start = start
+                self._end = end
+                self._readerIndex = start
             }
         }
     }
@@ -36,8 +49,18 @@
             _readerIndex
         }
 
+        public var start: Ordinal {
+            _start
+        }
+
+        public var end: Ordinal {
+            _end
+        }
+
         public var count: Cardinal {
-            _count
+            let start = Int(bitPattern: _start)
+            let end = Int(bitPattern: _end)
+            return Cardinal(UInt(end - start))
         }
     }
 
@@ -63,7 +86,8 @@
             }
 
             self.storage = storage
-            self._count = count
+            self._start = .zero
+            self._end = Ordinal(UInt(byteCount))
             self._readerIndex = readerIndex
         }
     }
@@ -74,18 +98,18 @@
         public var remaining: Cardinal {
 
             let reader = Int(bitPattern: _readerIndex)
-            let count = Int(bitPattern: _count)
-            return Cardinal(UInt(count - reader))
+            let end = Int(bitPattern: _end)
+            return Cardinal(UInt(end - reader))
         }
 
         @inlinable
         public var hasRemaining: Bool {
-            _readerIndex < _count
+            _readerIndex < _end
         }
 
         @inlinable
         public var isAtEnd: Bool {
-            _readerIndex >= _count
+            _readerIndex >= _end
         }
     }
 
@@ -96,7 +120,8 @@
             by offset: Difference
         ) throws(Binary.Reader<Storage>.Error) {
             let currentReader = Int(bitPattern: _readerIndex)
-            let count = Int(bitPattern: _count)
+            let start = Int(bitPattern: _start)
+            let end = Int(bitPattern: _end)
             guard let offsetValue = Int(exactly: offset) else { throw .overflow }
 
             let (newIndex, overflow) = currentReader.addingReportingOverflow(offsetValue)
@@ -105,19 +130,11 @@
                 throw .overflow
             }
 
-            guard newIndex >= 0 else {
+            guard newIndex >= start, newIndex <= end else {
                 throw .bounds(
                     value: newIndex,
-                    lower: 0,
-                    upper: count
-                )
-            }
-
-            guard newIndex <= count else {
-                throw .bounds(
-                    value: newIndex,
-                    lower: 0,
-                    upper: count
+                    lower: start,
+                    upper: end
                 )
             }
 
@@ -130,11 +147,12 @@
             by offset: Difference
         ) {
             let currentReader = Int(bitPattern: _readerIndex)
-            let count = Int(bitPattern: _count)
+            let start = Int(bitPattern: _start)
+            let end = Int(bitPattern: _end)
             let offsetValue = _binaryWrappingOffset(offset)
 
             let newIndex = currentReader &+ offsetValue
-            precondition(newIndex >= 0 && newIndex <= count)
+            precondition(newIndex >= start && newIndex <= end)
             _readerIndex = Ordinal(UInt(newIndex))
         }
     }
@@ -145,14 +163,15 @@
         public mutating func move(
             to position: Ordinal
         ) throws(Binary.Reader<Storage>.Error) {
-            let count = Int(bitPattern: _count)
+            let start = Int(bitPattern: _start)
+            let end = Int(bitPattern: _end)
             guard let positionValue = Int(exactly: position) else { throw .overflow }
 
-            guard positionValue <= count else {
+            guard positionValue >= start, positionValue <= end else {
                 throw .bounds(
                     value: positionValue,
-                    lower: 0,
-                    upper: count
+                    lower: start,
+                    upper: end
                 )
             }
 
@@ -164,11 +183,8 @@
             __unchecked: Void = (),
             to position: Ordinal
         ) {
-            let count = Int(bitPattern: _count)
-            guard let positionValue = Int(exactly: position) else {
-                preconditionFailure("Binary position is not representable as Int")
-            }
-            precondition(positionValue <= count)
+            precondition(Int(exactly: position) != nil, "Binary position is not representable as Int")
+            precondition(position >= _start && position <= _end)
             _readerIndex = position
         }
     }
@@ -177,7 +193,7 @@
 
         @inlinable
         public mutating func reset() {
-            _readerIndex = .zero
+            _readerIndex = _start
         }
     }
 
@@ -188,8 +204,8 @@
             @_lifetime(borrow self)
             borrowing get {
                 let readerIdx = Int(bitPattern: _readerIndex)
-                let storageCount = Int(bitPattern: _count)
-                return storage.span.extracting(readerIdx..<storageCount)
+                let end = Int(bitPattern: _end)
+                return storage.span.extracting(readerIdx..<end)
             }
         }
 
@@ -205,4 +221,124 @@
             }
         }
     }
+
+    extension Binary.Reader where Storage: ~Copyable & ~Escapable {
+
+        @inlinable
+        public var first: Byte? {
+            guard _readerIndex < _end else { return nil }
+            return storage.span[Int(bitPattern: _readerIndex)]
+        }
+
+        @inlinable
+        public mutating func byte() throws(Binary.Reader<Storage>.Error) -> Byte {
+            let next = try _index(after: 1)
+            let byte = storage.span[Int(bitPattern: _readerIndex)]
+            _readerIndex = next
+            return byte
+        }
+
+        @inlinable
+        internal func _index(
+            after count: Cardinal
+        ) throws(Binary.Reader<Storage>.Error) -> Ordinal {
+            guard let length = Int(exactly: count) else { throw .overflow }
+            let (next, overflow) = Int(bitPattern: _readerIndex).addingReportingOverflow(length)
+            guard !overflow else { throw .overflow }
+            guard next <= Int(bitPattern: _end) else {
+                throw .bounds(
+                    value: next,
+                    lower: Int(bitPattern: _start),
+                    upper: Int(bitPattern: _end)
+                )
+            }
+            return Ordinal(UInt(next))
+        }
+    }
+
+    extension Binary.Reader where Storage: ~Escapable {
+
+        @inlinable
+        @_lifetime(copy self)
+        public mutating func split(
+            _ count: Cardinal
+        ) throws(Binary.Reader<Storage>.Error) -> Binary.Reader<Storage> {
+            let next = try _index(after: count)
+            let piece = Binary.Reader(storage: storage, start: _readerIndex, end: next)
+            _readerIndex = next
+            return piece
+        }
+    }
+
+    extension Binary.Reader where Storage: ~Copyable & ~Escapable {
+
+        @inlinable
+        public mutating func integer<Integer: Swift::FixedWidthInteger>(
+            _: Integer.Type = Integer.self,
+            byteCount: Cardinal = Cardinal(UInt(Integer.bitWidth / 8)),
+            endianness: Binary.Endianness
+        ) throws(Binary.Reader<Storage>.Error) -> Integer {
+            guard let length = Int(exactly: byteCount),
+                length >= 1, length <= Integer.bitWidth / 8
+            else {
+                throw .width(
+                    byteCount: Int(exactly: byteCount) ?? Int.max,
+                    bitWidth: Integer.bitWidth
+                )
+            }
+            let next = try _index(after: byteCount)
+            let lower = Int(bitPattern: _readerIndex)
+            var result = Integer(
+                _assembling: storage.span.extracting(lower..<lower + length),
+                endianness: endianness
+            )
+            if Integer.isSigned {
+                let unused = Integer.bitWidth - length * 8
+                result = (result << unused) >> unused
+            }
+            _readerIndex = next
+            return result
+        }
+    }
+
+    #if LEB128
+        extension Binary.Reader where Storage: ~Copyable & ~Escapable {
+
+            @inlinable
+            public mutating func leb128<Integer: UnsignedInteger & Swift::FixedWidthInteger>(
+                _: Integer.Type = Integer.self
+            ) throws(Binary.LEB128.Error) -> Integer {
+                var result: Integer = 0
+                var shift = 0
+                var position = Int(bitPattern: _readerIndex)
+                while position < Int(bitPattern: _end) {
+                    let byte = storage.span[position].bitPattern
+                    position += 1
+                    if try Binary.LEB128.Decode.unsigned(byte: byte, into: &result, shift: &shift) {
+                        _readerIndex = Ordinal(UInt(position))
+                        return result
+                    }
+                }
+                throw .unterminated
+            }
+
+            @inlinable
+            public mutating func leb128<Integer: SignedInteger & Swift::FixedWidthInteger>(
+                _: Integer.Type = Integer.self
+            ) throws(Binary.LEB128.Error) -> Integer {
+                var result: Integer = 0
+                var shift = 0
+                var position = Int(bitPattern: _readerIndex)
+                while position < Int(bitPattern: _end) {
+                    let byte = storage.span[position].bitPattern
+                    position += 1
+                    if try Binary.LEB128.Decode.signed(byte: byte, into: &result, shift: &shift) {
+                        _readerIndex = Ordinal(UInt(position))
+                        return result
+                    }
+                }
+                throw .unterminated
+            }
+        }
+    #endif
 #endif
