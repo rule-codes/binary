@@ -95,5 +95,91 @@
                 Benchmark.consume(sink.count)
             }
         }
+
+        @Test
+        func `bytes made from some FixedWidthInteger allocate their one collection`() {
+            Self.record("RangeReplaceableCollection<Byte>.init(_: some FixedWidthInteger, endianness: Binary.Endianness)", expected: 1) {
+                Benchmark.consume([Byte](Int(1), endianness: .big))
+            }
+        }
+
+        @Test
+        func `bytes made from Int8 allocate their one collection`() {
+            Self.record("RangeReplaceableCollection<Byte>.init(_: Int8, endianness: Binary.Endianness)", expected: 1) {
+                Benchmark.consume([Byte](Int8(1), endianness: .big))
+            }
+        }
+
+        @Test
+        func `bytes made from UInt16 allocate their one collection`() {
+            Self.record("RangeReplaceableCollection<Byte>.init(_: UInt16, endianness: Binary.Endianness)", expected: 1) {
+                Benchmark.consume([Byte](UInt16(1), endianness: .big))
+            }
+        }
+
+        @Test
+        func `bytes made from Int16 allocate their one collection`() {
+            Self.record("RangeReplaceableCollection<Byte>.init(_: Int16, endianness: Binary.Endianness)", expected: 1) {
+                Benchmark.consume([Byte](Int16(1), endianness: .big))
+            }
+        }
+
+        @Test
+        func `bytes made from UInt32 allocate their one collection`() {
+            Self.record("RangeReplaceableCollection<Byte>.init(_: UInt32, endianness: Binary.Endianness)", expected: 1) {
+                Benchmark.consume([Byte](UInt32(1), endianness: .big))
+            }
+        }
+
+        @Test
+        func `bytes made from Int32 allocate their one collection`() {
+            Self.record("RangeReplaceableCollection<Byte>.init(_: Int32, endianness: Binary.Endianness)", expected: 1) {
+                Benchmark.consume([Byte](Int32(1), endianness: .big))
+            }
+        }
+
+        @Test
+        func `bytes made from UInt64 allocate their one collection`() {
+            Self.record("RangeReplaceableCollection<Byte>.init(_: UInt64, endianness: Binary.Endianness)", expected: 1) {
+                Benchmark.consume([Byte](UInt64(1), endianness: .big))
+            }
+        }
+
+        @Test
+        func `bytes made from Int64 allocate their one collection`() {
+            Self.record("RangeReplaceableCollection<Byte>.init(_: Int64, endianness: Binary.Endianness)", expected: 1) {
+                Benchmark.consume([Byte](Int64(1), endianness: .big))
+            }
+        }
+
+        @Test
+        func `bytes serializing a collection allocate their one collection`() {
+            let values: [UInt32] = [1, 2, 3]
+            Self.record("RangeReplaceableCollection<Byte>.init(serializing:endianness:)", expected: 1) {
+                Benchmark.consume([Byte](serializing: values, endianness: .big))
+            }
+        }
+
+        @Test
+        func `UInt32 appended to a reserved collection of Byte allocates nothing`() {
+            var sink: [Byte] = []
+            sink.reserveCapacity(64)
+            Self.record("RangeReplaceableCollection<Byte>.append(_: UInt32, endianness: Binary.Endianness)", expected: 0) {
+                sink.removeAll(keepingCapacity: true)
+                sink.append(UInt32(1), endianness: .big)
+                Benchmark.consume(sink.count)
+            }
+        }
+
+        @Test
+        func `Int32 appended to a reserved collection of Byte allocates nothing`() {
+            var sink: [Byte] = []
+            sink.reserveCapacity(64)
+            Self.record("RangeReplaceableCollection<Byte>.append(_: Int32, endianness: Binary.Endianness)", expected: 0) {
+                sink.removeAll(keepingCapacity: true)
+                sink.append(Int32(1), endianness: .big)
+                Benchmark.consume(sink.count)
+            }
+        }
     }
 #endif
