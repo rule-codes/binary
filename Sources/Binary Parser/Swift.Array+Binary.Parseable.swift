@@ -3,6 +3,7 @@
 
     extension Swift.Array: Binary.Parseable where Element == Byte {
 
+        @inlinable
         public static func parse<Source: RangeReplaceableCollection>(
             from source: inout Source
         ) throws(Binary.Parse.Failure) -> Self
