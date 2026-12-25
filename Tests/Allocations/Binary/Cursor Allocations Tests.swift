@@ -295,9 +295,9 @@
         }
 
         @Test
-        func `reading an unsigned LEB128 allocates nothing`() {
+        func `reading a LEB128 allocates nothing`() {
             let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
-            Self.record("Binary.Reader.leb128(_: Integer.Type) where Integer: UnsignedInteger & FixedWidthInteger", expected: 0) {
+            Self.record("Binary.Reader.leb128(_:)", expected: 0) {
                 var reader = Binary.Reader(storage: bytes.span)
                 do {
                     Benchmark.consume(try reader.leb128(UInt64.self))
@@ -308,12 +308,12 @@
         }
 
         @Test
-        func `reading a signed LEB128 allocates nothing`() {
+        func `a reader between two positions allocates nothing`() {
             let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
-            Self.record("Binary.Reader.leb128(_: Integer.Type) where Integer: SignedInteger & FixedWidthInteger", expected: 0) {
-                var reader = Binary.Reader(storage: bytes.span)
+            Self.record("Binary.Reader.init(storage:start:end:)", expected: 0) {
                 do {
-                    Benchmark.consume(try reader.leb128(Int64.self))
+                    let reader = try Binary.Reader(storage: bytes.span, start: 1, end: 3)
+                    Benchmark.consume(reader.count)
                 } catch {
                     Benchmark.consume(0)
                 }
