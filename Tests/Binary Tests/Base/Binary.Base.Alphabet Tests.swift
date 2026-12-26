@@ -15,6 +15,13 @@
             #expect(alphabet.value(of: Byte(bitPattern: 0x47)) == nil)
         }
 
+        @Test func `each value of the alphabet has its symbol`() {
+            let alphabet = Binary.Base.`16`.Alphabet("ghijklmnopqrstuv")
+
+            #expect(alphabet.symbol(of: 0) == Byte(bitPattern: 0x67))
+            #expect(alphabet.symbol(of: 15) == Byte(bitPattern: 0x76))
+        }
+
         @Test func `with case ignored both cases of a letter stand for one value`() {
             let alphabet = Binary.Base.`16`.Alphabet("0123456789abcdef", case: .ignored)
 
@@ -173,6 +180,14 @@
             #expect(throws: Binary.Base.Decode.Error.character(Byte(bitPattern: 0x21), at: 3)) {
                 try Self.alphabet.decode("6A\n!A", skipping: { $0 == line })
             }
+        }
+
+        @Test func `a byte outside the alphabet is refused where the caller passes over nothing`() {
+            let text = [Byte](utf8: "6A!A")
+            let expected = Binary.Base.Decode.Error.character(Byte(bitPattern: 0x21), at: 2)
+
+            #expect(throws: expected) { try Self.alphabet.decode(text) }
+            #expect(throws: expected) { try Self.alphabet.decode(text) { _ in } }
         }
 
         @Test func `a refused text leaves the caller's memory as it was`() {

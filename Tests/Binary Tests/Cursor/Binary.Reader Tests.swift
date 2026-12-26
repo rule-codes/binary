@@ -30,6 +30,25 @@
         }
 
         @Test
+        func `a reader spans its storage and shows the first byte until it ends`() throws(Binary.Reader<Swift::Span<Byte>>
+            .Error)
+        {
+            let bytes: [Byte] = [Byte(bitPattern: 7), Byte(bitPattern: 8)]
+            var reader = Binary.Reader(storage: bytes.span)
+
+            let start = reader.start
+            let end = reader.end
+            let first = reader.first
+            #expect(start == 0)
+            #expect(end == 2)
+            #expect(first == Byte(bitPattern: 7))
+            _ = try reader.byte()
+            _ = try reader.byte()
+            let past = reader.first
+            #expect(past == nil)
+        }
+
+        @Test
         func `init with custom index preserves position`() throws(Binary.Reader<Swift::Span<Byte>>
             .Error)
         {
