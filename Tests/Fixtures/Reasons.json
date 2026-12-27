@@ -89,5 +89,19 @@
     "claim": "safe",
     "reason": "hole comes from builder.node(of: reference), which gives the reference's node only where its origin is that of this builder, and else allocates a new node in it. So the builder holds the node, and nothing takes a node out of a builder.",
     "writer": 9921
+  },
+  {
+    "place": "Sources/Binary Parser/Swift.FixedWidthInteger.swift init index",
+    "digest": "a466178b778a0a93-8cd3f1904c9ca043",
+    "claim": "safe",
+    "reason": "The guard above it gives a value only where source.prefix(size) holds size bytes, since init(bytes:) is nil for any other count, so the source has size elements to remove; size is a MemoryLayout size and not negative.",
+    "writer": 10048
+  },
+  {
+    "place": "Sources/Binary/Absorbed/swift-binary-base/Binary Base/Binary.Base.Decoder.swift Binary.Base.Decoder.close result",
+    "digest": "697b0433d9bec6d2",
+    "claim": "unnoticeable",
+    "reason": "refuse has just set failure, and read, the only caller, ends its loop when failure is not nil. The returned count only moves the local offset, which nothing reads after that.",
+    "writer": 10048
   }
 ]
