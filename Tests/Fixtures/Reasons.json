@@ -82,5 +82,12 @@
     "claim": "unnoticeable",
     "reason": "The change only alters speed: a text whose bytes just fill the room is then read by Decoder, which gives the same bytes and the same errors.",
     "writer": 10235
+  },
+  {
+    "place": "Sources/Binary Parser/Binary.Machine.Parser.swift recursive call",
+    "digest": "55467714a10715c6-43acbd5ce8f4fa43",
+    "claim": "safe",
+    "reason": "hole comes from builder.node(of: reference), which gives the reference's node only where its origin is that of this builder, and else allocates a new node in it. So the builder holds the node, and nothing takes a node out of a builder.",
+    "writer": 9921
   }
 ]

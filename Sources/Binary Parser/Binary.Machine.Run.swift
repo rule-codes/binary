@@ -35,7 +35,7 @@
                 do throws(Binary.Machine.Fault) {
                     switch step {
                     case .enter(let node):
-                        step = try enter(program[node], input: &input)
+                        step = try enter(Self.fitting(program[node]), input: &input)
 
                     case .resume(let value):
                         guard let frame = frames.popLast() else { return value }
@@ -113,20 +113,20 @@
         ) throws(Binary.Machine.Fault) -> Binary.Machine.Step {
             switch frame {
             case .map(let transform):
-                return .resume(transform.apply(using: program.captures, value))
+                return .resume(try Self.fitting(transform.apply(using: program.captures, value)))
 
             case .tryMap(let transform):
-                return .resume(try transform.apply(using: program.captures, value))
+                return .resume(try Self.fitting(try transform.apply(using: program.captures, value)))
 
             case .flatMap(let next):
-                return .enter(next.next(using: program.captures, value))
+                return .enter(try Self.fitting(next.next(using: program.captures, value)))
 
             case .second(let second, let combine):
                 frames.append(.combine(first: value, combine: combine))
                 return .enter(second)
 
             case .combine(let first, let combine):
-                return .resume(combine.combine(using: program.captures, first, value))
+                return .resume(try Self.fitting(combine.combine(using: program.captures, first, value)))
 
             case .choice:
                 return .resume(value)
@@ -135,7 +135,7 @@
                 var values = collected()
                 let end = input.checkpoint
                 guard end != start else {
-                    return .resume(finalize.finalize(using: program.captures, values))
+                    return .resume(try Self.fitting(finalize.finalize(using: program.captures, values)))
                 }
                 values.append(value)
                 results.append(values)
@@ -145,17 +145,23 @@
             case .fold(let child, let start, let accumulated, let combine):
                 let end = input.checkpoint
                 guard end != start else { return .resume(accumulated) }
-                let next = combine.combine(using: program.captures, accumulated, value)
+                let next = try Self.fitting(combine.combine(using: program.captures, accumulated, value))
                 frames.append(.fold(child: child, start: end, accumulated: next, combine: combine))
                 return .enter(child)
 
             case .optional(_, let some, _):
-                return .resume(some.apply(using: program.captures, value))
+                return .resume(try Self.fitting(some.apply(using: program.captures, value)))
 
             case .leave(let depth):
                 self.depth = depth
                 return .resume(value)
             }
+        }
+
+        @inline(__always)
+        static func fitting<Part>(_ part: Part?) throws(Binary.Machine.Fault) -> Part {
+            guard let part else { throw .malformed }
+            return part
         }
 
         private mutating func collected() -> [Binary.Machine.Value] {
@@ -178,7 +184,7 @@
 
                 case .many(_, let start, let finalize):
                     input.seek(to: start)
-                    return .resume(finalize.finalize(using: program.captures, collected()))
+                    return .resume(try Self.fitting(finalize.finalize(using: program.captures, collected())))
 
                 case .fold(_, let start, let accumulated, _):
                     input.seek(to: start)

@@ -62,5 +62,12 @@
                 #expect("\(Parser.First.Error(fault, for: "T"))".contains(text), "\(fault)")
             }
         }
+
+        @Test
+        func `A program that gives another type than its parser says is malformed`() {
+            let number: Binary.Machine.Parser<UInt8> = Binary.Machine.build { Binary.Machine.u8(in: &$0) }
+            let text = Binary.Machine.Parser<Swift::String>(program: number.program, root: number.root)
+            #expect(throws: Binary.Machine.Fault.malformed) { try parse(text, [1]) }
+        }
     }
 #endif

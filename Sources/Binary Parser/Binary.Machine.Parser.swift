@@ -48,7 +48,7 @@
 
             let target = builder.node(of: root)
             let hole = builder.node(of: reference)
-            builder.inner[hole] = .ref(target)
+            builder.inner[unchecked: hole] = .ref(target)
 
             return builder.parser(root: root)
         }

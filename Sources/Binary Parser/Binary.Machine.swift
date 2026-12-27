@@ -397,7 +397,7 @@
             input: inout Input,
             as outputType: Output.Type
         ) throws(Fault) -> Output where Input.Element == Byte, Input.Failure == Never {
-            try value(of: root, in: program, from: &input)[as: Output.self]
+            try Run<Input>.fitting(try value(of: root, in: program, from: &input)[as: Output.self])
         }
 
         @specialized(where Input == ArraySlice<Byte>)
