@@ -48,11 +48,11 @@
                 }
             }
             let payload = T(truncatingIfNeeded: byte & 0x7F)
-            result |= payload << shift
+            result |= payload &<< T(truncatingIfNeeded: shift)
             shift += 7
             if done, shift < T.bitWidth, (byte & 0x40) != 0 {
 
-                result |= ~T.zero << shift
+                result |= ~T.zero &<< T(truncatingIfNeeded: shift)
             }
             return done
         }

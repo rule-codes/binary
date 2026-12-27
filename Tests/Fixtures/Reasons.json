@@ -12,5 +12,12 @@
     "claim": "safe",
     "reason": "start stands before endIndex: the loop runs while start != bytes.endIndex, each pass takes size steps, and the guard that bytes.count.isMultiple(of: size) above it leaves no pass with fewer bytes.",
     "writer": 10011
+  },
+  {
+    "place": "Sources/Binary/Cursor/Swift.Span where Element is Byte.swift Swift::Span._bytes comparison",
+    "digest": "b35f91c2e3a5bb5b",
+    "claim": "unnoticeable",
+    "reason": "The change differs only where lower equals upper: _bytes then gives nil in place of an empty span. Binary.Cursor.bytes and Binary.Reader.bytes give an empty span for nil, and Binary.Reader.integer reads at least one byte, so no caller hands over equal positions and sees the nil.",
+    "writer": 10011
   }
 ]

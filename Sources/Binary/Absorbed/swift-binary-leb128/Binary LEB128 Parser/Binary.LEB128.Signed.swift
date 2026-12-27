@@ -22,12 +22,7 @@
         public func parse(_ input: inout Input) throws(Failure) -> T {
             var result: T = 0
             var shift: Int = 0
-            while true {
-                guard let byte = input.first else {
-                    throw .unterminated
-                }
-                input.removeFirst()
-
+            while let byte = input.popFirst() {
                 if try Binary.LEB128.Decode.signed(
                     byte: byte.bitPattern,
                     into: &result,
@@ -36,6 +31,7 @@
                     return result
                 }
             }
+            throw .unterminated
         }
     }
 
