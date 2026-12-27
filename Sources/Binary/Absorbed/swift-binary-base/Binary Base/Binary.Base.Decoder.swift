@@ -10,6 +10,8 @@
 
             let width: Table.Width
 
+            let pad: UInt8
+
             let padding: Padding
 
             let trailing: Trailing
@@ -22,9 +24,9 @@
 
             var ended = false
 
-            var position = 0
+            var position: UInt = 0
 
-            var last: (code: UInt8, position: Int) = (0, 0)
+            var last: (code: UInt8, position: UInt) = (0, 0)
 
             @usableFromInline
             var filled = 0
@@ -34,10 +36,8 @@
 
             @usableFromInline
             init(table: borrowing Table, padding: Padding, trailing: Trailing) {
-                if let pad = padding.pad {
-                    precondition(!table.isSymbol(pad), "a pad is no symbol of the alphabet")
-                }
                 self.width = table.width
+                self.pad = table.pad.bitPattern
                 self.padding = padding
                 self.trailing = trailing
             }
@@ -48,136 +48,123 @@
 
         @usableFromInline
         mutating func read(
-            _ input: UnsafeRawBufferPointer,
-            into output: UnsafeMutableRawBufferPointer,
+            _ source: UnsafePointer<UInt8>,
+            _ length: Int,
+            into target: UnsafeMutablePointer<UInt8>?,
+            room: Int,
             table: borrowing Binary.Base.Table,
             skipping: (Byte) -> Bool
         ) {
-            table.entries.withUnsafeBufferPointer { table in
-                guard let table = table.baseAddress else { return }
-                unsafe read(input, into: output, table: table, skipping: skipping)
-            }
-        }
-
-        private mutating func read(
-            _ input: UnsafeRawBufferPointer,
-            into output: UnsafeMutableRawBufferPointer,
-            table: UnsafePointer<UInt32>,
-            skipping: (Byte) -> Bool
-        ) {
-            guard failure == nil, let source = input.baseAddress else { return }
             var offset = 0
-            while offset < input.count {
-                if values == 0, pads == 0, !ended {
-                    let read =
-                        switch width {
-                        case .sextet:
-                            unsafe Binary.Base.Group<6>.read(source + offset, input.count - offset, into: output, &filled, table: table)
-
-                        case .quartet:
-                            unsafe Binary.Base.Group<4>.read(source + offset, input.count - offset, into: output, &filled, table: table)
-
-                        case .quintet:
-                            unsafe Binary.Base.Group<5>.read(source + offset, input.count - offset, into: output, &filled, table: table)
-                        }
-                    position += read
-                    offset += read
+            while offset < length, failure == nil {
+                if values == 0, !ended {
+                    let (read, written) = unsafe table.groups(
+                        source + offset,
+                        length &- offset,
+                        into: target.map { unsafe $0 + filled },
+                        room: room &- filled
+                    )
+                    position &+= UInt(truncatingIfNeeded: read)
+                    offset &+= read
+                    filled &+= written
                 }
-                let gathered = unsafe gather(source + offset, input.count - offset, into: output, table: table)
-                offset += gathered
-                if offset == input.count || gathered > 0 && values == 0 { continue }
-                let closed = unsafe close(source + offset, input.count - offset, into: output, skipping: skipping)
-                guard failure == nil else { return }
-                position += closed
-                offset += closed
+                let gathered = unsafe gather(source + offset, length &- offset, into: target, room: room, table: table)
+                offset &+= gathered
+                if offset == length || gathered > 0 && values == 0 { continue }
+                offset &+= unsafe close(source + offset, length &- offset, into: target, room: room, skipping: skipping)
             }
         }
 
         @usableFromInline
-        mutating func finish(into output: UnsafeMutableRawBufferPointer) {
-            guard failure == nil, !ended, values + pads > 0 else { return }
-            guard pads == 0, !padding.isRequired || values == width.characters, isWhole else {
-                failure = .length(Cardinal(UInt(position)))
+        mutating func finish(into target: UnsafeMutablePointer<UInt8>?, room: Int) {
+            guard failure == nil, values > 0 else { return }
+            guard pads == 0, padding != .required, isWhole else {
+                failure = .length(Cardinal(position))
                 return
             }
             guard !hasTrailingBits else { return refuse(last.code, at: last.position) }
-            unsafe emit(into: output)
+            unsafe emit(into: target, room: room)
         }
     }
 
     extension Binary.Base.Decoder {
 
-        private var isWhole: Bool { values > 0 && values * width.bits % 8 < width.bits }
+        private var isWhole: Bool { values > 0 && values &* width.bits % 8 < width.bits }
 
         private var hasTrailingBits: Bool {
-            trailing == .zero && word << UInt64(values * width.bits / 8 * 8) != 0
+            trailing == .zero && word &<< UInt64(truncatingIfNeeded: values &* width.bits / 8 &* 8) != 0
         }
 
-        private mutating func refuse(_ code: UInt8, at position: Int) {
-            failure = .character(Byte(bitPattern: code), at: Ordinal(UInt(position)))
+        private mutating func refuse(_ code: UInt8, at position: UInt) {
+            failure = .character(Byte(bitPattern: code), at: Ordinal(position))
         }
 
         private mutating func gather(
-            _ source: UnsafeRawPointer,
+            _ source: UnsafePointer<UInt8>,
             _ length: Int,
-            into output: UnsafeMutableRawBufferPointer,
-            table: UnsafePointer<UInt32>
+            into target: UnsafeMutablePointer<UInt8>?,
+            room: Int,
+            table: borrowing Binary.Base.Table
         ) -> Int {
             guard pads == 0, !ended else { return 0 }
             let bits = width.bits
-            let count = min(length, width.characters - values)
-            var word = word
-            var shift = 64 - bits * values
+            let count = min(length, width.characters &- values)
             var read = 0
             while read < count {
-                let code = unsafe source.load(fromByteOffset: read, as: UInt8.self)
-                let value = unsafe table[Int(code)]
+                let code = unsafe source[read]
+                let value = table.value(of: code)
                 guard value != .max else { break }
-                shift &-= bits
-                word |= UInt64(value) &<< UInt64(shift)
-                last = (code, position &+ read)
+                values &+= 1
+                word |= UInt64(value) &<< UInt64(truncatingIfNeeded: 64 &- bits &* values)
+                last = (code, position)
+                position &+= 1
                 read &+= 1
             }
-            self.word = word
-            values += read
-            position += read
-            if values == width.characters { unsafe emit(into: output) }
+            if values == width.characters { unsafe emit(into: target, room: room) }
             return read
         }
 
         private mutating func close(
-            _ source: UnsafeRawPointer,
+            _ source: UnsafePointer<UInt8>,
             _ length: Int,
-            into output: UnsafeMutableRawBufferPointer,
+            into target: UnsafeMutablePointer<UInt8>?,
+            room: Int,
             skipping: (Byte) -> Bool
         ) -> Int {
-            let code = unsafe source.load(as: UInt8.self)
-            guard let pad = padding.pad?.bitPattern, code == pad, !ended, isWhole else {
+            let code = unsafe source[0]
+            guard padding != .absent, code == pad, !ended, isWhole else {
                 if !skipping(Byte(bitPattern: code)) { refuse(code, at: position) }
+                position &+= 1
                 return 1
             }
             guard !hasTrailingBits else {
                 refuse(last.code, at: last.position)
                 return 0
             }
-            let count = min(length, width.characters - values - pads)
+            let count = min(length, width.characters &- values &- pads)
             var read = 0
-            while read < count, unsafe source.load(fromByteOffset: read, as: UInt8.self) == pad { read += 1 }
-            pads += read
-            if values + pads == width.characters {
-                unsafe emit(into: output)
+            while read < count, unsafe source[read] == code { read &+= 1 }
+            pads &+= read
+            position &+= UInt(truncatingIfNeeded: read)
+            if values &+ pads == width.characters {
+                unsafe emit(into: target, room: room)
                 ended = true
             }
             return read
         }
 
-        private mutating func emit(into output: UnsafeMutableRawBufferPointer) {
-            let count = values * width.bits / 8
-            precondition(count <= output.count - filled)
-            for place in 0..<count {
-                unsafe output[filled + place] = UInt8(truncatingIfNeeded: word >> UInt64(56 - 8 * place))
+        private mutating func emit(into target: UnsafeMutablePointer<UInt8>?, room: Int) {
+            let count = values &* width.bits / 8
+            guard let target = unsafe target, count <= room &- filled else {
+                failure = .full
+                return
             }
-            filled += count
+            var place = 0
+            while place < count {
+                unsafe target[filled &+ place] = UInt8(truncatingIfNeeded: word &>> UInt64(truncatingIfNeeded: 56 &- 8 &* place))
+                place &+= 1
+            }
+            filled &+= count
             word = 0
             values = 0
             pads = 0

@@ -10,6 +10,8 @@
             case length(Cardinal)
 
             case character(Byte, at: Ordinal)
+
+            case full
         }
     }
 #endif

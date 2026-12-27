@@ -61,6 +61,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Binary.Base.Decode.Error` (enum)
 - `Binary.Base.Digits` (struct)
 - `Binary.Base.Encode` (enum)
+- `Binary.Base.Encode.Error` (enum)
 - `Binary.Base.Padding` (enum)
 - `Binary.Base.Sensitivity` (enum)
 - `Binary.Base.Trailing` (enum)

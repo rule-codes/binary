@@ -19,5 +19,68 @@
     "claim": "unnoticeable",
     "reason": "The change differs only where lower equals upper: _bytes then gives nil in place of an empty span. Binary.Cursor.bytes and Binary.Reader.bytes give an empty span for nil, and Binary.Reader.integer reads at least one byte, so no caller hands over equal positions and sees the nil.",
     "writer": 10011
+  },
+  {
+    "place": "Sources/Binary/Absorbed/swift-binary-base/Binary Base/Binary.Base.Alphabet.swift encode unseen",
+    "digest": "5307946657149f84-c88c4752607d84ab",
+    "claim": "safe",
+    "reason": "The capacity is Int(clamping:) of an unsigned length, so it is not negative. The closure returns 0 or the count of Table.write, which gives nil in place of a count above the room it is handed, and that room is buffer.count; every byte up to the count is written by Group.write or the pad loop of Table.write.",
+    "writer": 10235
+  },
+  {
+    "place": "Sources/Binary/Absorbed/swift-binary-base/Binary Base/Binary.Base.Memory.swift scratch unseen",
+    "digest": "2c96e637162f102f-c37d72e2206a7b3c",
+    "claim": "safe",
+    "reason": "The capacity is the literal 480, and the memory is only reached from the start the closure is handed; the elements written there are a Byte or a UInt8, which need no deinitialization.",
+    "writer": 10235
+  },
+  {
+    "place": "Sources/Binary/Absorbed/swift-binary-base/Binary Base/Binary.Base.Memory.swift span unseen",
+    "digest": "d4c23b28b429de02-e9e8380c823a5d08",
+    "claim": "safe",
+    "reason": "Byte is one stored UInt8, so both types have the same size, stride and alignment. count is what Table.write or Decoder.filled says was written from start on, so it is not negative and lies within the 480 bytes of scratch.",
+    "writer": 10235
+  },
+  {
+    "place": "Sources/Binary/Absorbed/swift-binary-base/Binary Base/Binary.Base.Memory.swift load unseen",
+    "digest": "92d84f83e03e2db5-4937f1ed997f9e93",
+    "claim": "safe",
+    "reason": "loadUnaligned takes any address and a type without references, and Word is UInt32 or UInt64. Group.write, the only caller, loads while length &- read >= stride, and stride is 4 for UInt32 and 8 for UInt64, so the whole word lies in the source.",
+    "writer": 10235
+  },
+  {
+    "place": "Sources/Binary/Absorbed/swift-binary-base/Binary Base/Binary.Base.Memory.swift store unseen",
+    "digest": "de45081af4f79916-fc950fe3d5840bef",
+    "claim": "safe",
+    "reason": "storeBytes takes any address for a type without references, and the word is UInt32 or UInt64. Group.read, the only caller, computes rounds from room and stride so that each word of stride bytes ends within the room.",
+    "writer": 10235
+  },
+  {
+    "place": "Sources/Binary/Absorbed/swift-binary-base/Binary Base/Binary.Base.Table.swift value index",
+    "digest": "a184f77ec5b2cca6-aad52f973c5d9a10",
+    "claim": "safe",
+    "reason": "code is a UInt8, so the index is 0 to 255, and entries, a constant that only Table.init writes, gets every place of the 1024 values appended there before the symbols.",
+    "writer": 10235
+  },
+  {
+    "place": "Sources/Binary/Absorbed/swift-binary-base/Binary Base/Binary.Base.Table.swift Binary.Base.Table.pairs comparison",
+    "digest": "880dacd20b65d3fe",
+    "claim": "unnoticeable",
+    "reason": "The change only alters speed: pairs is a shortcut that gives the bytes of a text of whole groups, which Decoder reads to the same bytes, and nil for any other text, after which Decoder reads it from its start. A width that takes the shortcut or passes it by gives the same bytes and the same errors.",
+    "writer": 10235
+  },
+  {
+    "place": "Sources/Binary/Absorbed/swift-binary-base/Binary Base/Binary.Base.Table.swift Binary.Base.Table.pairs result",
+    "digest": "a3669f7fc54fa939",
+    "claim": "unnoticeable",
+    "reason": "The change only alters speed: nil sends the text to Decoder, which reads it from its start to the same bytes and the same errors.",
+    "writer": 10235
+  },
+  {
+    "place": "Sources/Binary/Absorbed/swift-binary-base/Binary Base/Binary.Base.Table.swift Binary.Base.Table.pairs comparison",
+    "digest": "34dfc40ebc2b4aa5",
+    "claim": "unnoticeable",
+    "reason": "The change only alters speed: a text whose bytes just fill the room is then read by Decoder, which gives the same bytes and the same errors.",
+    "writer": 10235
   }
 ]
