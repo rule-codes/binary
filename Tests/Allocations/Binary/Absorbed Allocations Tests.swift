@@ -115,13 +115,28 @@
         }
 
         @Test
+        func `the digits of an alphabet allocate nothing`() {
+            let digits = Binary.Base.`62`.Alphabet.standard
+            let symbol = Byte(bitPattern: UInt8(ascii: "a"))
+            Self.record("Binary.Base.Digits.encode(_:)", expected: 0) { Benchmark.consume(digits.encode(61)) }
+            Self.record("Binary.Base.Digits.decode(_:)", expected: 0) { Benchmark.consume(digits.decode(symbol)) }
+            Self.record("Binary.Base.Digits.isValid(_:)", expected: 0) { Benchmark.consume(digits.isValid(symbol)) }
+            Self.record("Binary.Base.Digits.==(_:_:)", expected: 0) { Benchmark.consume(digits == .gmp) }
+            Self.record("Binary.Base.Digits.hash(into:)", expected: 0) {
+                var hasher = Hasher()
+                digits.hash(into: &hasher)
+                Benchmark.consume(hasher.finalize())
+            }
+        }
+
+        @Test
         func `decoding base 58 with an alphabet`() {
             let symbols: [Byte] = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[".utf8.map(Byte.init(bitPattern:))
             guard let alphabet = Binary.Base.`58`.Alphabet(symbols) else {
                 Issue.record("the alphabet is refused")
                 return
             }
-            Self.record("Property.callAsFunction(_: String, alphabet: Binary.Base.Digits) where Base == Binary.Base.`58`, Tag == Binary.Base.Decode", expected: 0) {
+            Self.record("Property.callAsFunction(_: String, alphabet: Binary.Base.`58`.Alphabet)", expected: 0) {
                 Benchmark.consume(Binary.Base.`58`.decode("##", alphabet: alphabet))
             }
         }
@@ -133,7 +148,7 @@
                 Issue.record("the alphabet is refused")
                 return
             }
-            Self.record("Property.callAsFunction(_: String, alphabet: Binary.Base.Digits) where Base == Binary.Base.`62`, Tag == Binary.Base.Decode", expected: 0) {
+            Self.record("Property.callAsFunction(_: String, alphabet: Binary.Base.`62`.Alphabet)", expected: 0) {
                 Benchmark.consume(Binary.Base.`62`.decode("##", alphabet: alphabet))
             }
         }
@@ -145,7 +160,7 @@
                 Issue.record("the alphabet is refused")
                 return
             }
-            Self.record("Property.callAsFunction(_: String, alphabet: Binary.Base.Digits) where Base == Binary.Base.`85`, Tag == Binary.Base.Decode", expected: 0) {
+            Self.record("Property.callAsFunction(_: String, alphabet: Binary.Base.`85`.Alphabet)", expected: 0) {
                 Benchmark.consume(Binary.Base.`85`.decode("!!!!!", alphabet: alphabet))
             }
         }
@@ -157,7 +172,7 @@
                 Issue.record("the alphabet is refused")
                 return
             }
-            Self.record("Property.callAsFunction(_: UInt64, alphabet: Binary.Base.Digits) where Base == Binary.Base.`58`, Tag == Binary.Base.Encode", expected: 1) {
+            Self.record("Property.callAsFunction(_: UInt64, alphabet: Binary.Base.`58`.Alphabet)", expected: 1) {
                 Benchmark.consume(Binary.Base.`58`.encode(UInt64(1), alphabet: alphabet))
             }
         }
@@ -169,7 +184,7 @@
                 Issue.record("the alphabet is refused")
                 return
             }
-            Self.record("Property.callAsFunction(_: UInt64, alphabet: Binary.Base.Digits) where Base == Binary.Base.`62`, Tag == Binary.Base.Encode", expected: 1) {
+            Self.record("Property.callAsFunction(_: UInt64, alphabet: Binary.Base.`62`.Alphabet)", expected: 1) {
                 Benchmark.consume(Binary.Base.`62`.encode(UInt64(1), alphabet: alphabet))
             }
         }
@@ -181,7 +196,7 @@
                 Issue.record("the alphabet is refused")
                 return
             }
-            Self.record("Property.callAsFunction(_: UInt64, alphabet: Binary.Base.Digits) where Base == Binary.Base.`85`, Tag == Binary.Base.Encode", expected: 1) {
+            Self.record("Property.callAsFunction(_: UInt64, alphabet: Binary.Base.`85`.Alphabet)", expected: 1) {
                 Benchmark.consume(Binary.Base.`85`.encode(UInt64(1), alphabet: alphabet))
             }
         }
