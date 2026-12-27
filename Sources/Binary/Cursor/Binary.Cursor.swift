@@ -97,7 +97,7 @@
 
             let reader = Int(bitPattern: _readerIndex)
             let writer = Int(bitPattern: _writerIndex)
-            return Cardinal(UInt(writer - reader))
+            return Cardinal(UInt(bitPattern: writer &- reader))
         }
 
         @inlinable
@@ -105,7 +105,7 @@
 
             let writer = Int(bitPattern: _writerIndex)
             let count = Int(bitPattern: _count)
-            return Cardinal(UInt(count - writer))
+            return Cardinal(UInt(bitPattern: count &- writer))
         }
 
         @inlinable
@@ -134,36 +134,12 @@
 
         @inlinable
         public mutating func move(
-            __unchecked: Void = (),
-            _ field: Field,
-            by offset: Difference
-        ) {
-            switch field {
-            case .reader: _moveReader(__unchecked: (), by: offset)
-            case .writer: _moveWriter(__unchecked: (), by: offset)
-            }
-        }
-
-        @inlinable
-        public mutating func move(
             _ field: Field,
             to position: Ordinal
         ) throws(Binary.Cursor<Storage>.Error) {
             switch field {
             case .reader: try _setReader(to: position)
             case .writer: try _setWriter(to: position)
-            }
-        }
-
-        @inlinable
-        public mutating func move(
-            __unchecked: Void = (),
-            _ field: Field,
-            to position: Ordinal
-        ) {
-            switch field {
-            case .reader: _setReader(__unchecked: (), to: position)
-            case .writer: _setWriter(__unchecked: (), to: position)
             }
         }
     }
@@ -197,21 +173,7 @@
                 throw .invariant(reader: newIndex, writer: currentWriter)
             }
 
-            _readerIndex = Ordinal(UInt(newIndex))
-        }
-
-        @usableFromInline
-        internal mutating func _moveReader(
-            __unchecked: Void = (),
-            by offset: Difference
-        ) {
-            let currentReader = Int(bitPattern: _readerIndex)
-            let currentWriter = Int(bitPattern: _writerIndex)
-            let offsetValue = _binaryWrappingOffset(offset)
-
-            let newIndex = currentReader &+ offsetValue
-            precondition(newIndex >= 0 && newIndex <= currentWriter)
-            _readerIndex = Ordinal(UInt(newIndex))
+            _readerIndex = Ordinal(UInt(bitPattern: newIndex))
         }
     }
 
@@ -245,22 +207,7 @@
                 )
             }
 
-            _writerIndex = Ordinal(UInt(newIndex))
-        }
-
-        @usableFromInline
-        internal mutating func _moveWriter(
-            __unchecked: Void = (),
-            by offset: Difference
-        ) {
-            let currentReader = Int(bitPattern: _readerIndex)
-            let currentWriter = Int(bitPattern: _writerIndex)
-            let count = Int(bitPattern: _count)
-            let offsetValue = _binaryWrappingOffset(offset)
-
-            let newIndex = currentWriter &+ offsetValue
-            precondition(newIndex >= currentReader && newIndex <= count)
-            _writerIndex = Ordinal(UInt(newIndex))
+            _writerIndex = Ordinal(UInt(bitPattern: newIndex))
         }
     }
 
@@ -279,19 +226,6 @@
                 throw .invariant(reader: positionValue, writer: currentWriter)
             }
 
-            _readerIndex = position
-        }
-
-        @usableFromInline
-        internal mutating func _setReader(
-            __unchecked: Void = (),
-            to position: Ordinal
-        ) {
-            let currentWriter = Int(bitPattern: _writerIndex)
-            guard let positionValue = Int(exactly: position) else {
-                preconditionFailure("Binary position is not representable as Int")
-            }
-            precondition(positionValue <= currentWriter)
             _readerIndex = position
         }
     }
@@ -323,20 +257,6 @@
 
             _writerIndex = position
         }
-
-        @usableFromInline
-        internal mutating func _setWriter(
-            __unchecked: Void = (),
-            to position: Ordinal
-        ) {
-            let currentReader = Int(bitPattern: _readerIndex)
-            let count = Int(bitPattern: _count)
-            guard let positionValue = Int(exactly: position) else {
-                preconditionFailure("Binary position is not representable as Int")
-            }
-            precondition(positionValue >= currentReader && positionValue <= count)
-            _writerIndex = position
-        }
     }
 
     extension Binary.Cursor where Storage: ~Copyable & ~Escapable {
@@ -354,9 +274,7 @@
         public var bytes: Swift::Span<Byte> {
             @_lifetime(borrow self)
             borrowing get {
-                let readerIdx = Int(bitPattern: _readerIndex)
-                let writerIdx = Int(bitPattern: _writerIndex)
-                return storage.span.extracting(readerIdx..<writerIdx)
+                if let bytes = storage.span._bytes(from: _readerIndex, to: _writerIndex) { bytes } else { Swift::Span() }
             }
         }
 

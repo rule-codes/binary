@@ -25,7 +25,7 @@ extension Swift::FixedWidthInteger {
         var result: Self = 0
         var position = 0
         for byte in bytes {
-            let index = endianness == .little ? position : size - 1 - position
+            let index = endianness == .little ? position : size - 1 &- position
             result |=
                 Self(truncatingIfNeeded: byte.bitPattern)
                 &<< Self(truncatingIfNeeded: index &* 8)

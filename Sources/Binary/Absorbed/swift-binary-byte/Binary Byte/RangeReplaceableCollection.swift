@@ -64,9 +64,9 @@ extension RangeReplaceableCollection<Byte> {
     }
 
     @usableFromInline
-    internal init(integer value: some FixedWidthInteger, endianness: Binary.Endianness) {
+    internal init<Value: FixedWidthInteger>(integer value: Value, endianness: Binary.Endianness) {
         self.init()
-        reserveCapacity(MemoryLayout.size(ofValue: value))
+        reserveCapacity(MemoryLayout<Value>.size)
         value.bytes(into: &self, endianness: endianness)
     }
 
@@ -76,7 +76,8 @@ extension RangeReplaceableCollection<Byte> {
         endianness: Binary.Endianness = .little
     ) where Values.Element: FixedWidthInteger {
         self.init()
-        reserveCapacity(values.count * MemoryLayout<Values.Element>.size)
+        let (capacity, overflow) = values.count.multipliedReportingOverflow(by: MemoryLayout<Values.Element>.size)
+        if !overflow { reserveCapacity(capacity) }
         for value in values {
             value.bytes(into: &self, endianness: endianness)
         }

@@ -202,16 +202,6 @@
         }
 
         @Test
-        func `moving a reader by an unchecked offset allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
-            Self.record("Binary.Reader.move(__unchecked:by:)", expected: 0) {
-                var reader = Binary.Reader(storage: bytes.span)
-                reader.move(__unchecked: (), by: 1)
-                Benchmark.consume(reader.index)
-            }
-        }
-
-        @Test
         func `moving a reader to a position allocates nothing`() {
             let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
             Self.record("Binary.Reader.move(to:)", expected: 0) {
@@ -226,11 +216,11 @@
         }
 
         @Test
-        func `moving a reader to an unchecked position allocates nothing`() {
+        func `finishing a reader allocates nothing`() {
             let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
-            Self.record("Binary.Reader.move(__unchecked:to:)", expected: 0) {
+            Self.record("Binary.Reader.finish()", expected: 0) {
                 var reader = Binary.Reader(storage: bytes.span)
-                reader.move(__unchecked: (), to: 1)
+                reader.finish()
                 Benchmark.consume(reader.index)
             }
         }

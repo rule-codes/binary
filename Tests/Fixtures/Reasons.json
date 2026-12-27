@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/Binary/Swift.RangeReplaceableCollection where Element is FixedWidthInteger.swift init index",
+    "digest": "db1ca98635002258-c21fafad47569c56",
+    "claim": "safe",
+    "reason": "start is only moved by formIndex(after:) from startIndex, and the guard that bytes.count.isMultiple(of: size) above the loop makes every pass of size steps end at or before endIndex, where the loop stops.",
+    "writer": 10011
+  },
+  {
+    "place": "Sources/Binary/Swift.RangeReplaceableCollection where Element is FixedWidthInteger.swift init index",
+    "digest": "5cd046f73ec5ae55-c21fafad47569c56",
+    "claim": "safe",
+    "reason": "start stands before endIndex: the loop runs while start != bytes.endIndex, each pass takes size steps, and the guard that bytes.count.isMultiple(of: size) above it leaves no pass with fewer bytes.",
+    "writer": 10011
+  }
+]

@@ -8,9 +8,10 @@
     extension `Binary.Base.Integer Vectors Tests` {
         @Suite
         struct `Base 58 and 85 preserve integer golden vectors` {
-            static let base58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
-                .utf8.map(Byte.init(bitPattern:))
-            static let base85 = (UInt8(33)...UInt8(117)).map(Byte.init(bitPattern:))
+            static let base58 = Binary.Base.`58`.Alphabet(
+                "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz".utf8.map(Byte.init(bitPattern:))
+            )
+            static let base85 = Binary.Base.`85`.Alphabet((UInt8(33)...UInt8(117)).map(Byte.init(bitPattern:)))
 
             @Test(arguments: [
                 (UInt64(0), "1"),
@@ -21,9 +22,10 @@
                 (UInt64(123_456_789), "BukQL"),
                 (UInt64.max, "jpXCZedGfVQ"),
             ])
-            func `Base 58 encodes and decodes known values`(value: UInt64, encoded: String) {
-                #expect(Binary.Base.`58`.encode(value, alphabet: Self.base58) == encoded)
-                #expect(Binary.Base.`58`.decode(encoded, alphabet: Self.base58) == value)
+            func `Base 58 encodes and decodes known values`(value: UInt64, encoded: String) throws {
+                let alphabet = try #require(Self.base58)
+                #expect(Binary.Base.`58`.encode(value, alphabet: alphabet) == encoded)
+                #expect(Binary.Base.`58`.decode(encoded, alphabet: alphabet) == value)
             }
 
             @Test(arguments: [
@@ -35,17 +37,21 @@
                 (UInt64(123_456_789), "#@#Ff"),
                 (UInt64.max, "pW[#knfs9!"),
             ])
-            func `Base 85 encodes and decodes known values`(value: UInt64, encoded: String) {
-                #expect(Binary.Base.`85`.encode(value, alphabet: Self.base85) == encoded)
-                #expect(Binary.Base.`85`.decode(encoded, alphabet: Self.base85) == value)
+            func `Base 85 encodes and decodes known values`(value: UInt64, encoded: String) throws {
+                let alphabet = try #require(Self.base85)
+                #expect(Binary.Base.`85`.encode(value, alphabet: alphabet) == encoded)
+                #expect(Binary.Base.`85`.decode(encoded, alphabet: alphabet) == value)
             }
 
             @Test
-            func `Decoders reject invalid bytes and unsigned overflow`() {
-                #expect(Binary.Base.`58`.decode("0", alphabet: Self.base58) == nil)
-                #expect(Binary.Base.`85`.decode("v", alphabet: Self.base85) == nil)
-                #expect(Binary.Base.`58`.decode("jpXCZedGfVQ1", alphabet: Self.base58) == nil)
-                #expect(Binary.Base.`85`.decode("pW[#knfs9!!", alphabet: Self.base85) == nil)
+            func `Decoders reject invalid bytes and unsigned overflow`() throws {
+                let (base58, base85) = (try #require(Self.base58), try #require(Self.base85))
+                #expect(Binary.Base.`58`.decode("0", alphabet: base58) == nil)
+                #expect(Binary.Base.`85`.decode("v", alphabet: base85) == nil)
+                #expect(Binary.Base.`58`.decode("jpXCZedGfVQ1", alphabet: base58) == nil)
+                #expect(Binary.Base.`85`.decode("pW[#knfs9!!", alphabet: base85) == nil)
+                #expect(Binary.Base.`58`.decode("jpXCZedGfVR", alphabet: base58) == nil)
+                #expect(Binary.Base.`85`.decode("pW[#knfs9\"", alphabet: base85) == nil)
             }
         }
     }

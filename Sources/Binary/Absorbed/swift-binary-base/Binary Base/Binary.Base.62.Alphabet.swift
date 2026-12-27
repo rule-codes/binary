@@ -1,64 +1,13 @@
 #if Base
-    public import Byte
-
     extension Binary.Base.`62` {
 
-        public struct Alphabet: Sendable, Hashable {
+        public typealias Alphabet = Binary.Base.Digits<62>
 
-            @usableFromInline internal let encodeTable: [Byte]
+        @usableFromInline
+        static let standard = Alphabet(runs: 0x30...0x39, 0x41...0x5A, 0x61...0x7A)
 
-            @usableFromInline internal let decodeTable: [UInt8]
+        static let gmp = Alphabet(runs: 0x41...0x5A, 0x61...0x7A, 0x30...0x39)
 
-            public init(_ bytes: [Byte]) {
-                precondition(bytes.count == 62, "Base 62 alphabet must contain exactly 62 bytes")
-
-                var inverse = [UInt8](repeating: 0xFF, count: 256)
-                for (digit, codeUnit) in bytes.enumerated() {
-                    precondition(
-                        inverse[Int(codeUnit.bitPattern)] == 0xFF,
-                        "Base 62 alphabet must contain unique bytes"
-                    )
-                    inverse[Int(codeUnit.bitPattern)] = UInt8(digit)
-                }
-
-                self.encodeTable = bytes
-                self.decodeTable = inverse
-            }
-        }
-    }
-
-    extension Binary.Base.`62`.Alphabet {
-
-        public var bytes: [Byte] { encodeTable }
-
-        @inlinable
-        public func encode(_ value: UInt8) -> Byte {
-            encodeTable[Int(value)]
-        }
-
-        @inlinable
-        public func decode(_ byte: Byte) -> UInt8? {
-            let value = decodeTable[Int(byte.bitPattern)]
-            return value == 0xFF ? nil : value
-        }
-
-        @inlinable
-        public func isValid(_ byte: Byte) -> Bool {
-            decodeTable[Int(byte.bitPattern)] != 0xFF
-        }
-
-        public static let standard: Self = .init(
-            "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".utf8.map(Byte.init(bitPattern:))
-        )
-
-        public static let gmp: Self = .init(
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".utf8.map(Byte.init(bitPattern:))
-        )
-
-        public static let inverted: Self = .init(
-            "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".utf8.map(Byte.init(bitPattern:))
-        )
-
-        public static var `default`: Self { .standard }
+        static let inverted = Alphabet(runs: 0x30...0x39, 0x61...0x7A, 0x41...0x5A)
     }
 #endif

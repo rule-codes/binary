@@ -8,7 +8,7 @@
             self = []
             var v = value
             repeat {
-                var pattern = UInt8(v & 0x7F)
+                var pattern = UInt8(truncatingIfNeeded: v & 0x7F)
                 v >>= 7
                 if v != 0 {
                     pattern |= 0x80

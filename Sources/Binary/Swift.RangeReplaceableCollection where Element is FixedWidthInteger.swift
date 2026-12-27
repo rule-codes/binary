@@ -8,18 +8,22 @@ extension Swift::RangeReplaceableCollection where Element: FixedWidthInteger {
         endianness: Binary.Endianness = .little
     ) where Bytes.Element == Byte {
         let size = MemoryLayout<Element>.size
-        guard bytes.count % size == 0 else { return nil }
+        guard bytes.count.isMultiple(of: size) else { return nil }
 
         self.init()
-        reserveCapacity(bytes.count / size)
+        reserveCapacity(bytes.count / MemoryLayout<Element>.stride)
 
         var start = bytes.startIndex
         while start != bytes.endIndex {
-            let end = bytes.index(start, offsetBy: size)
-            guard let element = Element(bytes: bytes[start..<end], endianness: endianness)
-            else { return nil }
+            var element: Element = 0
+            for position in 0..<size {
+                let index = endianness == .little ? position : size - 1 - position
+                element |=
+                    Element(truncatingIfNeeded: bytes[start].bitPattern)
+                    &<< Element(truncatingIfNeeded: index &* 8)
+                bytes.formIndex(after: &start)
+            }
             append(element)
-            start = end
         }
     }
 }

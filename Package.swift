@@ -28,7 +28,7 @@ let package = Package(
 
         .trait(
             name: "Cursor",
-            description: "Checked binary positions and explicitly wrapping unchecked movement"
+            description: "Checked binary positions over a span of bytes"
         ),
         .trait(
             name: "Parser",
@@ -138,6 +138,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Difference", package: "difference"),
+                .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Span", package: "span"),
                 .product(name: "Tagged", package: "tagged"),
             ]

@@ -2,6 +2,8 @@
     import Difference
     import Binary
     import Byte
+    import Cardinal
+    import Ordinal
     import Span
     import Testing
 
@@ -81,25 +83,6 @@
         }
 
         @Test
-        func `move reader by unchecked advances reader`() throws(Binary.Cursor<Swift::Span<Byte>>
-            .Error)
-        {
-            let bytes: [Byte] = [
-                Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
-                Byte(bitPattern: 5),
-            ]
-            var cursor = try Binary.Cursor(
-                storage: bytes.span,
-                reader: 0,
-                writer: 5
-            )
-
-            cursor.move(__unchecked: (), .reader, by: Difference(2))
-            let readerIndex = cursor[.reader]
-            #expect(readerIndex == 2)
-        }
-
-        @Test
         func `move writer by advances writer by offset`() throws(Binary.Cursor<Swift::Span<Byte>>
             .Error)
         {
@@ -118,25 +101,6 @@
             let writable = cursor.writable
             #expect(writerIndex == 4)
             #expect(writable == 1)
-        }
-
-        @Test
-        func `move writer by unchecked advances writer`() throws(Binary.Cursor<Swift::Span<Byte>>
-            .Error)
-        {
-            let bytes: [Byte] = [
-                Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
-                Byte(bitPattern: 5),
-            ]
-            var cursor = try Binary.Cursor(
-                storage: bytes.span,
-                reader: 0,
-                writer: 2
-            )
-
-            cursor.move(__unchecked: (), .writer, by: Difference(2))
-            let writerIndex = cursor[.writer]
-            #expect(writerIndex == 4)
         }
 
         @Test
@@ -159,27 +123,6 @@
         }
 
         @Test
-        func `move reader to unchecked sets absolute position`() throws(Binary.Cursor<
-            Swift::Span<Byte>
-        >
-            .Error)
-        {
-            let bytes: [Byte] = [
-                Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
-                Byte(bitPattern: 5),
-            ]
-            var cursor = try Binary.Cursor(
-                storage: bytes.span,
-                reader: 0,
-                writer: 5
-            )
-
-            cursor.move(__unchecked: (), .reader, to: 3)
-            let readerIndex = cursor[.reader]
-            #expect(readerIndex == 3)
-        }
-
-        @Test
         func `move writer to sets absolute position`() throws(Binary.Cursor<Swift::Span<Byte>>
             .Error)
         {
@@ -194,27 +137,6 @@
             )
 
             try cursor.move(.writer, to: 4)
-            let writerIndex = cursor[.writer]
-            #expect(writerIndex == 4)
-        }
-
-        @Test
-        func `move writer to unchecked sets absolute position`() throws(Binary.Cursor<
-            Swift::Span<Byte>
-        >
-            .Error)
-        {
-            let bytes: [Byte] = [
-                Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
-                Byte(bitPattern: 5),
-            ]
-            var cursor = try Binary.Cursor(
-                storage: bytes.span,
-                reader: 0,
-                writer: 2
-            )
-
-            cursor.move(__unchecked: (), .writer, to: 4)
             let writerIndex = cursor[.writer]
             #expect(writerIndex == 4)
         }
@@ -435,6 +357,84 @@
             } catch {
 
             }
+        }
+    }
+
+    extension `Binary.Cursor Tests`.`Edge Case` {
+
+        private typealias Refusal = Binary.Cursor<Swift::Span<Byte>>.Error
+
+        private static let bytes = [UInt8](1...5).map(Byte.init(bitPattern:))
+
+        private static let far = Ordinal(UInt.max)
+
+        @Test
+        func `each index moves up to its bounds and no further`() throws {
+            var cursor = try Binary.Cursor(storage: Self.bytes.span, reader: 1, writer: 3)
+
+            #expect(throws: Refusal.invariant(reader: 4, writer: 3)) { try cursor.move(.reader, by: Difference(3)) }
+            #expect(throws: Refusal.invariant(reader: 4, writer: 3)) { try cursor.move(.reader, to: 4) }
+            #expect(throws: Refusal.bounds(.reader, value: -1, lower: 0, upper: 3)) {
+                try cursor.move(.reader, by: Difference(-2))
+            }
+            #expect(throws: Refusal.invariant(reader: 1, writer: 0)) { try cursor.move(.writer, by: Difference(-3)) }
+            #expect(throws: Refusal.invariant(reader: 1, writer: 0)) { try cursor.move(.writer, to: 0) }
+            #expect(throws: Refusal.bounds(.writer, value: 6, lower: 1, upper: 5)) {
+                try cursor.move(.writer, by: Difference(3))
+            }
+            #expect(throws: Refusal.bounds(.writer, value: 6, lower: 1, upper: 5)) { try cursor.move(.writer, to: 6) }
+
+            var (readers, writers): ([Ordinal], [Ordinal]) = ([], [])
+            try cursor.move(.reader, by: Difference(-1))
+            readers.append(cursor[.reader])
+            try cursor.move(.reader, by: Difference(3))
+            readers.append(cursor[.reader])
+            try cursor.move(.writer, by: Difference(2))
+            writers.append(cursor[.writer])
+            try cursor.move(.writer, by: Difference(-2))
+            writers.append(cursor[.writer])
+            try cursor.move(.writer, to: 5)
+            try cursor.move(.reader, to: 5)
+            readers.append(cursor[.reader])
+            try cursor.move(.writer, to: 5)
+            writers.append(cursor[.writer])
+            #expect(readers == [0, 3, 5])
+            #expect(writers == [5, 3, 5])
+        }
+
+        @Test
+        func `a position or an offset beyond Int is refused`() throws {
+            var cursor = try Binary.Cursor(storage: Self.bytes.span, reader: 1, writer: 3)
+            let offset = Difference(polarity: .positive, magnitude: .init(Cardinal(UInt.max)))
+
+            #expect(throws: Refusal.overflow(.reader)) { try cursor.move(.reader, to: Self.far) }
+            #expect(throws: Refusal.overflow(.writer)) { try cursor.move(.writer, to: Self.far) }
+            #expect(throws: Refusal.overflow(.reader)) { try cursor.move(.reader, by: offset) }
+            #expect(throws: Refusal.overflow(.writer)) { try cursor.move(.writer, by: offset) }
+            #expect(throws: Refusal.overflow(.reader)) { try cursor.move(.reader, by: Difference(exactly: Int.max)) }
+            #expect(throws: Refusal.overflow(.writer)) { try cursor.move(.writer, by: Difference(exactly: Int.max)) }
+            let (reader, writer) = (cursor[.reader], cursor[.writer])
+            #expect(reader == 1)
+            #expect(writer == 3)
+
+            #expect(throws: Refusal.overflow(.reader)) {
+                _ = try Binary.Cursor(storage: Self.bytes.span, reader: Self.far, writer: 3).count
+            }
+            #expect(throws: Refusal.overflow(.writer)) {
+                _ = try Binary.Cursor(storage: Self.bytes.span, reader: 1, writer: Self.far).count
+            }
+        }
+
+        @Test
+        func `the bytes of a cursor are those between its indices, none once the storage lost them`() throws {
+            let storage = Shrinking(Self.bytes)
+            let cursor = try Binary.Cursor(storage: storage, reader: 1, writer: 5)
+            let (count, first) = (cursor.bytes.count, cursor.bytes[0])
+            #expect(count == 4)
+            #expect(first == Byte(bitPattern: 2))
+            storage.shrink()
+            let none = cursor.bytes.isEmpty
+            #expect(none)
         }
     }
 #endif

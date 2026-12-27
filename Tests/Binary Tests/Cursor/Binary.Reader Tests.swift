@@ -2,6 +2,8 @@
     import Difference
     import Binary
     import Byte
+    import Cardinal
+    import Ordinal
     import Span
     import Testing
 
@@ -99,19 +101,6 @@
         }
 
         @Test
-        func `move reader by unchecked advances reader`() {
-            let bytes: [Byte] = [
-                Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
-                Byte(bitPattern: 5),
-            ]
-            var reader = Binary.Reader(storage: bytes.span)
-
-            reader.move(__unchecked: (), by: Difference(3))
-            let readerIndex = reader.index
-            #expect(readerIndex == 3)
-        }
-
-        @Test
         func `move reader to sets absolute position`() throws(Binary.Reader<Swift::Span<Byte>>
             .Error)
         {
@@ -126,19 +115,6 @@
             let remaining = reader.remaining
             #expect(readerIndex == 4)
             #expect(remaining == 1)
-        }
-
-        @Test
-        func `move reader to unchecked sets position`() {
-            let bytes: [Byte] = [
-                Byte(bitPattern: 1), Byte(bitPattern: 2), Byte(bitPattern: 3), Byte(bitPattern: 4),
-                Byte(bitPattern: 5),
-            ]
-            var reader = Binary.Reader(storage: bytes.span)
-
-            reader.move(__unchecked: (), to: 4)
-            let readerIndex = reader.index
-            #expect(readerIndex == 4)
         }
 
         @Test
@@ -420,5 +396,99 @@
                 #expect(index == 4)
             }
         #endif
+    }
+
+    extension `Binary.Reader Tests`.`Edge Case` {
+
+        private typealias Refusal = Binary.Reader<Swift::Span<Byte>>.Error
+
+        private static let bytes = [UInt8](1...5).map(Byte.init(bitPattern:))
+
+        private static let far = Ordinal(UInt.max)
+
+        @Test
+        func `finish moves a reader to its end, past the bytes that are left`() throws {
+            var reader = try Binary.Reader(storage: Self.bytes.span, start: 1, end: 4)
+            reader.finish()
+            let (index, ended, none, first) = (reader.index, reader.isAtEnd, reader.bytes.isEmpty, reader.first)
+            #expect(index == 4)
+            #expect(ended)
+            #expect(none)
+            #expect(first == nil)
+        }
+
+        @Test
+        func `a reader moves up to its bounds and no further`() throws {
+            var reader = try Binary.Reader(storage: Self.bytes.span, start: 1, end: 4)
+
+            #expect(throws: Refusal.bounds(value: 0, lower: 1, upper: 4)) { try reader.move(by: Difference(-1)) }
+            #expect(throws: Refusal.bounds(value: 5, lower: 1, upper: 4)) { try reader.move(by: Difference(4)) }
+            #expect(throws: Refusal.bounds(value: 0, lower: 1, upper: 4)) { try reader.move(to: 0) }
+            #expect(throws: Refusal.bounds(value: 5, lower: 1, upper: 4)) { try reader.move(to: 5) }
+
+            var positions: [Ordinal] = []
+            try reader.move(by: Difference(3))
+            positions.append(reader.index)
+            try reader.move(by: Difference(-3))
+            positions.append(reader.index)
+            try reader.move(to: 4)
+            positions.append(reader.index)
+            try reader.move(to: 1)
+            positions.append(reader.index)
+            #expect(positions == [4, 1, 4, 1])
+        }
+
+        @Test
+        func `a reader starts at any position up to its end`() throws {
+            let whole = try Binary.Reader(storage: Self.bytes.span, index: 5).isAtEnd
+            let empty = try Binary.Reader(storage: Self.bytes.span, start: 5, end: 5).isAtEnd
+            #expect(whole)
+            #expect(empty)
+            #expect(throws: Refusal.bounds(value: 6, lower: 0, upper: 5)) {
+                _ = try Binary.Reader(storage: Self.bytes.span, index: 6).count
+            }
+        }
+
+        @Test
+        func `a position, an offset or a size beyond Int is refused`() throws {
+            var reader = try Binary.Reader(storage: Self.bytes.span, index: 1)
+            let offset = Difference(polarity: .positive, magnitude: .init(Cardinal(UInt.max)))
+
+            #expect(throws: Refusal.overflow) { try reader.move(to: Self.far) }
+            #expect(throws: Refusal.overflow) { try reader.move(by: offset) }
+            #expect(throws: Refusal.overflow) { try reader.move(by: Difference(exactly: Int.max)) }
+            #expect(throws: Refusal.overflow) { _ = try reader.split(Cardinal(UInt.max)).count }
+            #expect(throws: Refusal.overflow) { _ = try reader.split(Cardinal(UInt(Int.max))).count }
+            #expect(throws: Refusal.width(byteCount: .max, bitWidth: 16)) {
+                _ = try reader.integer(UInt16.self, byteCount: Cardinal(UInt.max), endianness: .big)
+            }
+            let index = reader.index
+            #expect(index == 1)
+
+            #expect(throws: Refusal.overflow) { _ = try Binary.Reader(storage: Self.bytes.span, index: Self.far).count }
+            #expect(throws: Refusal.overflow) {
+                _ = try Binary.Reader(storage: Self.bytes.span, start: 0, end: Self.far).count
+            }
+        }
+
+        @Test
+        func `a storage that lost its bytes gives none and refuses a read`() throws {
+            let storage = Shrinking(Self.bytes)
+            var reader = try Binary.Reader(storage: storage, index: 1)
+            storage.shrink()
+
+            let (none, first) = (reader.bytes.isEmpty, reader.first)
+            #expect(none)
+            #expect(first == nil)
+            #expect(throws: Refusal.bounds(value: 2, lower: 0, upper: 5)) { _ = try reader.byte() }
+            #expect(throws: Refusal.bounds(value: 3, lower: 0, upper: 5)) {
+                _ = try reader.integer(UInt16.self, endianness: .big)
+            }
+            #if LEB128
+                #expect(throws: Binary.LEB128.Error.unterminated) { _ = try reader.leb128(UInt32.self) }
+            #endif
+            let index = reader.index
+            #expect(index == 1)
+        }
     }
 #endif

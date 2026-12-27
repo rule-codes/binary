@@ -6,6 +6,11 @@
             public init() {}
         }
     }
+
+    extension Binary.Base.`58` {
+
+        public typealias Alphabet = Binary.Base.Digits<58>
+    }
 #endif
 
 #if Base

@@ -201,6 +201,34 @@
             #expect(unsignedShift == 7 && signedShift == 7)
         }
 
+        @Test func `a byte that asks for more with seven bits left is overflow`() {
+            var (unsigned, signed, shift) = (UInt64.zero, Int64.zero, 57)
+            #expect(throws: Binary.LEB128.Error.overflow(bitWidth: 64)) {
+                try Binary.LEB128.Decode.unsigned(byte: 0x80, into: &unsigned, shift: &shift)
+            }
+            #expect(throws: Binary.LEB128.Error.overflow(bitWidth: 64)) {
+                try Binary.LEB128.Decode.signed(byte: 0x80, into: &signed, shift: &shift)
+            }
+            #expect(shift == 57)
+        }
+
+        @Test(arguments: UInt8(0)...0x7F)
+        func `a last signed byte past the width holds the sign alone`(byte: UInt8) {
+            func accepts<Number: SignedInteger & FixedWidthInteger>(_: Number.Type) -> Bool {
+                var (result, shift) = (Number.zero, (Number.bitWidth - 1) / 7 * 7)
+                do throws(Binary.LEB128.Error) {
+                    return try Binary.LEB128.Decode.signed(byte: byte, into: &result, shift: &shift)
+                } catch {
+                    return false
+                }
+            }
+            func fits(_ bits: Int) -> Bool { byte >> (bits - 1) == 0 || byte >> (bits - 1) == 0x7F >> (bits - 1) }
+            #expect(accepts(Int8.self) == fits(1))
+            #expect(accepts(Int16.self) == fits(2))
+            #expect(accepts(Int32.self) == fits(4))
+            #expect(accepts(Int64.self) == fits(1))
+        }
+
         @Test func `rejected terminal payload does not mutate state`() {
             var unsigned: UInt8 = 3
             var signed: Int8 = 3

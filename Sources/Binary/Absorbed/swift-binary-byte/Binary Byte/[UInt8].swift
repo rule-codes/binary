@@ -4,11 +4,11 @@
     extension [UInt8] {
 
         @usableFromInline
-        internal mutating func appendBytes(
-            of value: some FixedWidthInteger,
+        internal mutating func appendBytes<Value: FixedWidthInteger>(
+            of value: Value,
             endianness: Binary.Endianness
         ) {
-            let size = MemoryLayout.size(ofValue: value)
+            let size = MemoryLayout<Value>.size
             for position in (0..<size) {
                 let index = endianness == .little ? position : size - 1 - position
                 append(UInt8(truncatingIfNeeded: value >> (index &* 8)))

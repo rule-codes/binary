@@ -43,17 +43,26 @@
             }
 
             @Test
+            func `The largest value is read back and the one above it is refused`() {
+                #expect(Binary.Base.`62`.encode(UInt64.max) == "LygHa16AHYF")
+                #expect(Binary.Base.`62`.decode("LygHa16AHYF") == UInt64.max)
+                #expect(Binary.Base.`62`.decode("LygHa16AHYG") == nil)
+                #expect(Binary.Base.`62`.decode("LygHa16AHYF0") == nil)
+            }
+
+            @Test
             func `Decode rejects invalid character`() {
                 let result = Binary.Base.`62`.decode("8M0!X")
                 #expect(result == nil)
             }
 
             @Test
-            func `Custom alphabet path works`() {
-                let alphabet = "ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba9876543210".utf8
+            func `Custom alphabet path works`() throws {
+                let symbols = "ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba9876543210".utf8
                     .map(
                         Byte.init(bitPattern:)
                     )
+                let alphabet = try #require(Binary.Base.`62`.Alphabet(symbols))
                 let encoded = Binary.Base.`62`.encode(UInt64(42), alphabet: alphabet)
                 let decoded = Binary.Base.`62`.decode(encoded, alphabet: alphabet)
                 #expect(decoded == 42)

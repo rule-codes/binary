@@ -45,10 +45,10 @@
             }
 
             @Test
-            func `Encode round-trips with decode for every digit`() {
+            func `Encode round-trips with decode for every digit`() throws {
                 let alphabet = Binary.Base.`62`.Alphabet.standard
                 for value: UInt8 in 0..<62 {
-                    let byte = alphabet.encode(value)
+                    let byte = try #require(alphabet.encode(value))
                     #expect(alphabet.decode(byte) == value)
                 }
             }
@@ -77,18 +77,18 @@
             }
 
             @Test
-            func `Custom alphabet round-trips`() {
+            func `Custom alphabet round-trips`() throws {
                 let bytes = "ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba9876543210".utf8.map(
                     Byte.init(bitPattern:)
                 )
-                let alphabet = Binary.Base.`62`.Alphabet(bytes)
+                let alphabet = try #require(Binary.Base.`62`.Alphabet(bytes))
 
                 #expect(alphabet.decode(Byte(bitPattern: UInt8(ascii: "Z"))) == 0)
                 #expect(alphabet.decode(Byte(bitPattern: UInt8(ascii: "0"))) == 61)
                 #expect(alphabet.decode(Byte(bitPattern: UInt8(ascii: "?"))) == nil)
 
                 for value: UInt8 in 0..<62 {
-                    #expect(alphabet.decode(alphabet.encode(value)) == value)
+                    #expect(alphabet.decode(try #require(alphabet.encode(value))) == value)
                 }
             }
 
@@ -101,7 +101,9 @@
                     )
                 )
                 #expect(a == b)
-                #expect(a.hashValue == b.hashValue)
+                #expect(a.hashValue == b?.hashValue)
+                #expect(a != .gmp)
+                #expect(a.hashValue != Binary.Base.`62`.Alphabet.gmp.hashValue)
             }
         }
     }

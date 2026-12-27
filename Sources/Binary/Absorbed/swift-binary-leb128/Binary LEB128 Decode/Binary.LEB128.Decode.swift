@@ -17,10 +17,8 @@
                 throw .overflow(bitWidth: T.bitWidth)
             }
             let done = (byte & 0x80) == 0
-            guard done || T.bitWidth - shift > 7 else { throw .overflow(bitWidth: T.bitWidth) }
-            let payload = T(byte & 0x7F)
-            if shift > 0, payload > T.max >> shift {
-
+            guard done || T.bitWidth &- shift > 7 else { throw .overflow(bitWidth: T.bitWidth) }
+            guard let payload = T(exactly: byte & 0x7F), payload <= T.max >> shift else {
                 throw .overflow(bitWidth: T.bitWidth)
             }
             result |= payload << shift
@@ -39,13 +37,12 @@
                 throw .overflow(bitWidth: T.bitWidth)
             }
             let done = (byte & 0x80) == 0
-            guard done || T.bitWidth - shift > 7 else { throw .overflow(bitWidth: T.bitWidth) }
+            guard done || T.bitWidth &- shift > 7 else { throw .overflow(bitWidth: T.bitWidth) }
             if done, shift + 7 > T.bitWidth {
 
                 let fitBits = T.bitWidth - shift
                 let region = (byte & 0x7F) >> (fitBits - 1)
-                let regionWidth = 8 - fitBits
-                let allOnes: UInt8 = (1 << regionWidth) - 1
+                let allOnes = UInt8.max &>> UInt8(truncatingIfNeeded: fitBits)
                 if region != 0, region != allOnes {
                     throw .overflow(bitWidth: T.bitWidth)
                 }
