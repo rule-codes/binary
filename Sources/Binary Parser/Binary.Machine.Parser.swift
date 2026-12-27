@@ -32,7 +32,7 @@
         ) -> Parser<Output> {
             var builder = Builder()
             let root = build(&builder)
-            return Parser(program: builder.build(), root: root.node)
+            return builder.parser(root: root)
         }
 
         @inlinable
@@ -42,14 +42,15 @@
         ) -> Parser<Output> {
             var builder = Builder(depth: depth)
 
-            let holeID = builder.allocate(.hole)
-            let ref = Reference<Output>(node: holeID)
+            let reference = Reference<Output>(node: builder.allocate(.hole), origin: builder.origin)
 
-            let root = build(&builder, ref)
+            let root = build(&builder, reference)
 
-            builder.inner[holeID] = .ref(root.node)
+            let target = builder.node(of: root)
+            let hole = builder.node(of: reference)
+            builder.inner[hole] = .ref(target)
 
-            return Parser(program: builder.build(), root: root.node)
+            return builder.parser(root: root)
         }
     }
 
@@ -59,9 +60,7 @@
         public func expression(
             in builder: inout Binary.Machine.Builder
         ) -> Binary.Machine.Expression<Output> {
-            let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .ref(self.node)
-            let nodeID = builder.allocate(node)
-            return Binary.Machine.Expression(node: nodeID)
+            builder.expression(.ref(builder.node(of: self)))
         }
     }
 

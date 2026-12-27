@@ -25,31 +25,9 @@
 
         @inlinable
         public func parse(_ input: inout Input) throws(Failure) -> Target {
-            let sourceSize = MemoryLayout<Source>.size
-            guard input.count >= sourceSize else {
-                throw .endOfInput(expected: "\(sourceSize) bytes for \(Source.self)")
+            guard let sourceValue = Source(consuming: &input, endianness: endianness) else {
+                throw .endOfInput(expected: "\(MemoryLayout<Source>.size) bytes for \(Source.self)")
             }
-
-            let base = input.startIndex
-            var sourceValue: Source = 0
-
-            switch endianness {
-            case .little:
-                for i in (0..<sourceSize) {
-                    let term = Source(truncatingIfNeeded: input[base + i].bitPattern) << (i * 8)
-                    sourceValue |= term
-                }
-
-            case .big:
-                for i in (0..<sourceSize) {
-                    let term =
-                        Source(truncatingIfNeeded: input[base + i].bitPattern)
-                        << ((sourceSize - 1 - i) * 8)
-                    sourceValue |= term
-                }
-            }
-
-            input.removeFirst(sourceSize)
 
             guard let targetValue = Target(exactly: sourceValue) else {
                 throw .overflow(source: sourceValue)

@@ -12,8 +12,12 @@
             let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID
 
             @usableFromInline
-            init(node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID) {
+            let origin: Origin
+
+            @usableFromInline
+            init(node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID, origin: Origin) {
                 self.node = node
+                self.origin = origin
             }
         }
     }
@@ -26,12 +30,12 @@
             in builder: inout Binary.Machine.Builder
         ) -> Binary.Machine.Expression<T> {
             let captureID = builder.inner.captures.insert(transform)
-            let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .map(
-                child: self.node,
-                transform: .init(capture: captureID)
+            return builder.expression(
+                .map(
+                    child: builder.node(of: self),
+                    transform: .init(capture: captureID)
+                )
             )
-            let nodeID = builder.allocate(node)
-            return Binary.Machine.Expression(node: nodeID)
         }
 
         @inlinable
@@ -40,12 +44,12 @@
             in builder: inout Binary.Machine.Builder
         ) -> Binary.Machine.Expression<T> {
             let captureID = builder.inner.captures.insert(transform)
-            let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked> = .tryMap(
-                child: self.node,
-                transform: .init(capture: captureID)
+            return builder.expression(
+                .tryMap(
+                    child: builder.node(of: self),
+                    transform: .init(capture: captureID)
+                )
             )
-            let nodeID = builder.allocate(node)
-            return Binary.Machine.Expression(node: nodeID)
         }
     }
 

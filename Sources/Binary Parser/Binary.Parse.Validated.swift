@@ -25,31 +25,9 @@
 
         @inlinable
         public func parse(_ input: inout Input) throws(Failure) -> T {
-            let rawSize = MemoryLayout<T.RawValue>.size
-            guard input.count >= rawSize else {
-                throw .endOfInput(expected: "\(rawSize) bytes for \(T.RawValue.self)")
+            guard let rawValue = T.RawValue(consuming: &input, endianness: endianness) else {
+                throw .endOfInput(expected: "\(MemoryLayout<T.RawValue>.size) bytes for \(T.RawValue.self)")
             }
-
-            let base = input.startIndex
-            var rawValue: T.RawValue = 0
-
-            switch endianness {
-            case .little:
-                for i in (0..<rawSize) {
-                    let term = T.RawValue(truncatingIfNeeded: input[base + i].bitPattern) << (i * 8)
-                    rawValue |= term
-                }
-
-            case .big:
-                for i in (0..<rawSize) {
-                    let term =
-                        T.RawValue(truncatingIfNeeded: input[base + i].bitPattern)
-                        << ((rawSize - 1 - i) * 8)
-                    rawValue |= term
-                }
-            }
-
-            input.removeFirst(rawSize)
 
             guard let result = T(rawValue: rawValue) else {
                 throw .invalid(rawValue: rawValue)

@@ -9,31 +9,11 @@
             endianness: Binary.Endianness
         ) throws(Parser::Parser.First.Error) {
             self = Self(repeating: 0)
-            let elementSize = MemoryLayout<Element>.size
 
             for i in indices {
-                guard input.count >= elementSize else {
-                    throw .unexpected(expected: "\(elementSize) bytes for \(Element.self)")
+                guard let value = Element(consuming: &input, endianness: endianness) else {
+                    throw .unexpected(expected: "\(MemoryLayout<Element>.size) bytes for \(Element.self)")
                 }
-
-                let base = input.startIndex
-                var value: Element = 0
-
-                switch endianness {
-                case .little:
-                    for j in (0..<elementSize) {
-                        value |= Element(truncatingIfNeeded: input[base + j].bitPattern) << (j * 8)
-                    }
-
-                case .big:
-                    for j in (0..<elementSize) {
-                        value |=
-                            Element(truncatingIfNeeded: input[base + j].bitPattern)
-                            << ((elementSize - 1 - j) * 8)
-                    }
-                }
-
-                input.removeFirst(elementSize)
                 self[i] = value
             }
         }

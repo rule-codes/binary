@@ -10,8 +10,12 @@
             let node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID
 
             @usableFromInline
-            init(node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID) {
+            let origin: Origin
+
+            @usableFromInline
+            init(node: Machine::Machine.Node<Binary.Machine.Instruction, Binary.Machine.Fault, Machine::Machine.Capture.Mode.Unchecked>.ID, origin: Origin) {
                 self.node = node
+                self.origin = origin
             }
         }
     }

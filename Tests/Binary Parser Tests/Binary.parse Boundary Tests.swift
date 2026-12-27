@@ -196,7 +196,7 @@
             @Test
             func `a choice with no alternatives faults instead of trapping`() {
                 let parser: Binary.Machine.Parser<Byte> = Binary.Machine.build { builder in
-                    Binary.Machine.Expression(node: builder.allocate(.oneOf([])))
+                    builder.expression(.oneOf([]))
                 }
                 let encoded = octets(0x01)
                 #expect(fault { () throws(Binary.Machine.Fault) in _ = try encoded.span.parse(parser) } == .noAlternativesMatched)

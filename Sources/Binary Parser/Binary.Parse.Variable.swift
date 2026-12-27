@@ -12,11 +12,9 @@
             public let endianness: Binary.Endianness
 
             @inlinable
-            public init(count: Index<Byte>.Count, endianness: Binary.Endianness) {
-                precondition(
-                    Int(bitPattern: count) > 0 && Int(bitPattern: count) <= MemoryLayout<T>.size,
-                    "count must be between 1 and \(MemoryLayout<T>.size)"
-                )
+            public init?(count: Index<Byte>.Count, endianness: Binary.Endianness) {
+                let width = Int(clamping: count)
+                guard width > 0, width <= MemoryLayout<T>.size else { return nil }
                 self.count = count
                 self.endianness = endianness
             }
@@ -33,56 +31,25 @@
 
         @inlinable
         public func parse(_ input: inout Input) throws(Failure) -> T {
-            let count = Int(bitPattern: self.count)
-            guard input.count >= count else {
-                throw .unexpected(expected: "\(count) bytes for variable-width integer")
+            let bytes = input.prefix(count)
+            guard bytes.count == Int(clamping: count) else {
+                throw .unexpected(expected: "\(Int(clamping: count)) bytes for variable-width integer")
             }
+            input = input.dropFirst(count)
+            return value(of: bytes)
+        }
 
-            let base = input.startIndex
-            var result: T = 0
-
-            switch endianness {
-            case .little:
-
-                for i in (0..<count) {
-                    let term = T(truncatingIfNeeded: input[base + i].bitPattern) << (i * 8)
-                    result |= term
-                }
-
-                if T.isSigned {
-
-                    let signBit = (input[base + count - 1].bitPattern & 0x80) != 0
-                    if signBit {
-
-                        let shift = count * 8
-                        if shift < T.bitWidth {
-                            result |= ~T(0) << shift
-                        }
-                    }
-                }
-
-            case .big:
-
-                for i in (0..<count) {
-
-                    let term = T(truncatingIfNeeded: input[base + i].bitPattern) << ((count - 1 - i) * 8)
-                    result |= term
-                }
-
-                if T.isSigned {
-                    let signBit = (input[base].bitPattern & 0x80) != 0
-                    if signBit {
-
-                        let shift = count * 8
-                        if shift < T.bitWidth {
-                            result |= ~T(0) << shift
-                        }
-                    }
-                }
+        @inlinable
+        internal func value(of bytes: ArraySlice<Byte>) -> T {
+            let span = bytes.span
+            let size = span.count
+            var value: T = 0
+            for position in 0..<size {
+                let index = endianness == .little ? size - 1 - position : position
+                value = value << 8 | T(truncatingIfNeeded: span[index].bitPattern)
             }
-
-            input.removeFirst(count)
-            return result
+            let unused = T.bitWidth &- size &* 8
+            return (value << unused) >> unused
         }
     }
 

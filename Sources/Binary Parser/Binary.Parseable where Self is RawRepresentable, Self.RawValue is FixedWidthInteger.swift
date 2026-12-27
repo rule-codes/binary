@@ -9,12 +9,8 @@
             from source: inout Source
         ) throws(Binary.Parse.Failure) -> Self
         where Source.Element == Byte {
-            let size = MemoryLayout<RawValue>.size
-            guard source.count >= size else { throw .insufficient(needed: size) }
-            let bytes = [Byte](source.prefix(size))
-            source.removeFirst(size)
-            guard let raw = RawValue(bytes: bytes, endianness: .little) else {
-                throw .malformed
+            guard let raw = RawValue(consuming: &source, endianness: .little) else {
+                throw .insufficient(needed: MemoryLayout<RawValue>.size)
             }
             guard let value = Self(rawValue: raw) else { throw .outOfRange }
             return value

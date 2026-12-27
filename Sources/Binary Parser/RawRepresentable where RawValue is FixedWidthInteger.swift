@@ -9,17 +9,11 @@
 
         public static var parser: Binary.Parser<Self> {
             Binary.Parser { input throws(Binary.Machine.Fault) in
-                let size = MemoryLayout<RawValue>.size
-                guard input.count >= size else {
+                guard let raw = RawValue(consuming: &input, endianness: .little) else {
                     throw .insufficientBytes(
-                        need: Index<Byte>.Count(Cardinal(UInt(size))),
+                        need: Index<Byte>.Count(Cardinal(UInt(MemoryLayout<RawValue>.size))),
                         have: Index<Byte>.Count(Cardinal(UInt(input.count)))
                     )
-                }
-                let bytes = Array(input.prefix(size))
-                input.removeFirst(size)
-                guard let raw = RawValue(bytes: bytes, endianness: .little) else {
-                    throw .malformed
                 }
                 guard let value = Self(rawValue: raw) else {
                     throw .outOfRange
