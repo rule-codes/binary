@@ -4,7 +4,7 @@ Use this package when bytes must have an exact, explicit layout: fixed-width int
 
 Class: atom.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -13,6 +13,14 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Binary CPU Integration", package: "binary")`
 - `.product(name: "Binary Parser", package: "binary")`, which needs `traits: ["Parser"]` on the `.package` line
 - `.product(name: "Binary Standard Library Integration", package: "binary")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -97,7 +105,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Binary.Machine.Builder` (struct)
 - `Binary.Machine.Expression` (struct)
 - `Binary.Machine.Fault` (enum)
-- `Binary.Machine.Frame` (typealias)
 - `Binary.Machine.Instruction` (enum)
 - `Binary.Machine.Parser` (struct)
 - `Binary.Machine.Reference` (struct)
