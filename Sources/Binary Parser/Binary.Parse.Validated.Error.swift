@@ -28,6 +28,5 @@
 
     extension Binary.Parse.Validated.Error: Equatable where T.RawValue: Equatable {}
 
-    extension Binary.Parse.Validated.Error: Swift.Sendable where T: Swift.Sendable {}
-    extension Binary.Parse.Validated.Error: Swift.Hashable where T: Swift.Hashable {}
+    extension Binary.Parse.Validated.Error: Hashable where T.RawValue: Hashable {}
 #endif
