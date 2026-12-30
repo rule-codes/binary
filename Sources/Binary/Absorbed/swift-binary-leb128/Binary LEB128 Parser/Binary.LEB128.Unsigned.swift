@@ -34,4 +34,7 @@
             throw .unterminated
         }
     }
+
+    extension Binary.LEB128.Unsigned: Swift.Equatable where T: Swift.Equatable {}
+    extension Binary.LEB128.Unsigned: Swift.Hashable where T: Swift.Hashable {}
 #endif

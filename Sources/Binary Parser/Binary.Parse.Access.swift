@@ -55,4 +55,8 @@
             return value
         }
     }
+
+    extension Binary.Parse.Access: Swift.Sendable where P: Swift.Sendable {}
+    extension Binary.Parse.Access: Swift.Equatable where P: Swift.Equatable {}
+    extension Binary.Parse.Access: Swift.Hashable where P: Swift.Hashable {}
 #endif

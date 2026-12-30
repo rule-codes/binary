@@ -290,4 +290,8 @@
             }
         }
     }
+
+    extension Binary.Cursor: Swift.Sendable where Storage: Swift.Sendable {}
+    extension Binary.Cursor: Swift.Equatable where Storage: Swift.Equatable {}
+    extension Binary.Cursor: Swift.Hashable where Storage: Swift.Hashable {}
 #endif

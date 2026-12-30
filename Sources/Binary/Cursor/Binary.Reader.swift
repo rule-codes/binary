@@ -337,4 +337,7 @@
             }
         }
     #endif
+
+    extension Binary.Reader: Swift.Equatable where Storage: Swift.Equatable {}
+    extension Binary.Reader: Swift.Hashable where Storage: Swift.Hashable {}
 #endif

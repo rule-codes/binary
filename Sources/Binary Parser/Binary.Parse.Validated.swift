@@ -36,4 +36,8 @@
             return result
         }
     }
+
+    extension Binary.Parse.Validated: Swift.Sendable where T: Swift.Sendable {}
+    extension Binary.Parse.Validated: Swift.Equatable where T: Swift.Equatable {}
+    extension Binary.Parse.Validated: Swift.Hashable where T: Swift.Hashable {}
 #endif
