@@ -27,4 +27,8 @@
             try Output(parsing: &input, endianness: endianness)
         }
     }
+
+    extension Binary.Parse.Inline: Swift.Sendable where Element: Swift.Sendable {}
+    extension Binary.Parse.Inline: Swift.Equatable where Element: Swift.Equatable {}
+    extension Binary.Parse.Inline: Swift.Hashable where Element: Swift.Hashable {}
 #endif
