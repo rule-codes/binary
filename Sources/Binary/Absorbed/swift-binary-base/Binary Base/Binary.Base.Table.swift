@@ -33,9 +33,22 @@
                 }
                 guard values[Int(pad.bitPattern)] == .max else { return nil }
                 var entries: [UInt32] = []
-                entries.reserveCapacity(1088)
+                entries.reserveCapacity(1152)
                 for place in values.indices { entries.append(values[place]) }
-                for value in symbols.indices { entries.append(UInt32(symbols[value].bitPattern)) }
+                var offset: UInt8 = 0
+                var steps = InlineArray<64, UInt32>(repeating: 0)
+                var count = 0
+                for value in symbols.indices {
+                    let symbol = symbols[value].bitPattern
+                    entries.append(UInt32(symbol))
+                    let next = symbol &- UInt8(truncatingIfNeeded: value)
+                    if value > 0, next != offset {
+                        steps[count] = Binary.Base.Runs.step(from: value, adding: next &- offset)
+                        count += 1
+                    }
+                    offset = next
+                }
+                for place in 0..<count { entries.append(steps[place]) }
                 self.entries = entries
                 self.width = width
                 self.pad = pad
@@ -46,12 +59,14 @@
     extension Binary.Base.Table {
 
         @inlinable
-        var symbols: [Byte] { entries.dropFirst(1024).map { Byte(bitPattern: UInt8(truncatingIfNeeded: $0)) } }
+        var symbols: [Byte] {
+            entries[1024..<(1024 + width.radix)].map { Byte(bitPattern: UInt8(truncatingIfNeeded: $0)) }
+        }
 
         @inlinable
         func symbol(of value: UInt8) -> Byte? {
             let place = 1024 + Int(value)
-            return place < entries.count ? Byte(bitPattern: UInt8(truncatingIfNeeded: entries[place])) : nil
+            return Int(value) < width.radix ? Byte(bitPattern: UInt8(truncatingIfNeeded: entries[place])) : nil
         }
 
         @inlinable
@@ -91,12 +106,16 @@
                 guard let target = unsafe target, let entries = entries.baseAddress, count <= room else {
                     return count == 0 ? 0 : nil
                 }
-                let symbols = unsafe entries + 1024
+                let runs = unsafe Binary.Base.Runs(
+                    first: Byte(bitPattern: UInt8(truncatingIfNeeded: entries[1024])),
+                    steps: entries + 1024 + width.radix,
+                    count: self.entries.count - 1024 - width.radix
+                )
                 var written =
                     switch width {
-                    case .sextet: unsafe Binary.Base.Group<6>.write(source, length, into: target, symbols: symbols)
-                    case .quartet: unsafe Binary.Base.Group<4>.write(source, length, into: target, symbols: symbols)
-                    case .quintet: unsafe Binary.Base.Group<5>.write(source, length, into: target, symbols: symbols)
+                    case .sextet: unsafe Binary.Base.Group<6>.write(source, length, into: target, runs: runs)
+                    case .quartet: unsafe Binary.Base.Group<4>.write(source, length, into: target, runs: runs)
+                    case .quintet: unsafe Binary.Base.Group<5>.write(source, length, into: target, runs: runs)
                     }
                 while written < count {
                     unsafe target[written] = pad.bitPattern

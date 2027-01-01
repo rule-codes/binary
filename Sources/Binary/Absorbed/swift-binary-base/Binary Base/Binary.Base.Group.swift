@@ -39,12 +39,11 @@
             _ source: UnsafePointer<UInt8>,
             _ length: Int,
             into target: UnsafeMutablePointer<UInt8>,
-            symbols: UnsafePointer<UInt32>
+            runs: Binary.Base.Runs
         ) -> Int {
             @inline(__always)
-            func put(_ word: UInt64, _ place: Int, at position: Int) {
-                let value = Int(truncatingIfNeeded: word &>> shift(place &+ 1)) & (1 &<< bits &- 1)
-                unsafe target[position &+ place] = UInt8(truncatingIfNeeded: symbols[value])
+            func value(_ word: UInt64, _ place: Int) -> UInt64 {
+                (word &>> shift(place &+ 1)) & (1 &<< bits &- 1)
             }
 
             var read = 0
@@ -54,14 +53,10 @@
                     bits == 4
                     ? unsafe UInt64(Binary.Base.Memory.load(source + read, as: UInt32.self)) &<< 32
                     : unsafe Binary.Base.Memory.load(source + read, as: UInt64.self)
-                put(word, 0, at: written)
-                put(word, 1, at: written)
-                put(word, 2, at: written)
-                put(word, 3, at: written)
-                put(word, 4, at: written)
-                put(word, 5, at: written)
-                put(word, 6, at: written)
-                put(word, 7, at: written)
+                let low = value(word, 0) | value(word, 1) &<< 8 | value(word, 2) &<< 16 | value(word, 3) &<< 24
+                let high = value(word, 4) &<< 32 | value(word, 5) &<< 40 | value(word, 6) &<< 48 | value(word, 7) &<< 56
+                unsafe UnsafeMutableRawPointer(target + written)
+                    .storeBytes(of: runs.symbols(low | high).littleEndian, as: UInt64.self)
                 read &+= bits
                 written &+= 8
             }
@@ -76,7 +71,7 @@
                 var left = taken &* 8
                 word &<<= UInt64(truncatingIfNeeded: 64 &- left)
                 while left > 0 {
-                    put(word, 0, at: written)
+                    unsafe target[written] = UInt8(truncatingIfNeeded: runs.symbols(value(word, 0)))
                     word &<<= UInt64(truncatingIfNeeded: bits)
                     left &-= bits
                     written &+= 1
