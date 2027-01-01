@@ -5,6 +5,7 @@
     import Cardinal
     import Ordinal
     import Span
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite
@@ -365,7 +366,7 @@
         }
 
         #if LEB128
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a generic integer type reads LEB128 by its signedness`() throws {
                 func read<Integer: Swift::FixedWidthInteger>(
                     _: Integer.Type,

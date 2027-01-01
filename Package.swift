@@ -77,6 +77,7 @@ let package = Package(
                 .trait(name: "Sharing", condition: .when(traits: ["Parser"])),
             ]
         ),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -141,6 +142,7 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Span", package: "span", condition: .when(traits: ["Cursor"])),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
