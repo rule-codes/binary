@@ -16,40 +16,49 @@
             @usableFromInline
             let pad: Byte
 
+            let steps: Int
+
             init?(_ symbols: borrowing Span<Byte>, bits: Int, `case`: Sensitivity, pad: Byte) {
                 guard let width = Width(bits: bits), symbols.count == width.radix else { return nil }
-                var values = InlineArray<1024, UInt32>(repeating: .max)
-                func read(_ code: UInt8, as value: Int) {
-                    for lane in 0..<4 {
-                        values[256 * lane + Int(code)] =
-                            UInt32(truncatingIfNeeded: value) &<< UInt32(truncatingIfNeeded: width.bits &* lane)
-                    }
-                }
+                var values = InlineArray<256, UInt8>(repeating: .max)
                 for value in symbols.indices {
                     let symbol = symbols[value].bitPattern
                     guard values[Int(symbol)] == .max else { return nil }
-                    read(symbol, as: value)
-                    if let twin = `case`.twin(of: symbol) { read(twin, as: value) }
+                    values[Int(symbol)] = UInt8(truncatingIfNeeded: value)
+                    if let twin = `case`.twin(of: symbol) { values[Int(twin)] = UInt8(truncatingIfNeeded: value) }
                 }
                 guard values[Int(pad.bitPattern)] == .max else { return nil }
                 var entries: [UInt32] = []
-                entries.reserveCapacity(1152)
-                for place in values.indices { entries.append(values[place]) }
+                entries.reserveCapacity(width.radix &* 3)
+                for value in symbols.indices { entries.append(UInt32(symbols[value].bitPattern)) }
                 var offset: UInt8 = 0
-                var steps = InlineArray<64, UInt32>(repeating: 0)
-                var count = 0
+                var steps = 0
                 for value in symbols.indices {
-                    let symbol = symbols[value].bitPattern
-                    entries.append(UInt32(symbol))
-                    let next = symbol &- UInt8(truncatingIfNeeded: value)
+                    let next = symbols[value].bitPattern &- UInt8(truncatingIfNeeded: value)
                     if value > 0, next != offset {
-                        steps[count] = Binary.Base.Runs.step(from: value, adding: next &- offset)
-                        count += 1
+                        entries.append(Binary.Base.Runs.step(from: value, adding: next &- offset))
+                        steps += 1
                     }
                     offset = next
                 }
-                for place in 0..<count { entries.append(steps[place]) }
+                var first = 0
+                for code in 0..<256 where values[code] != .max {
+                    let delta = values[code] &- UInt8(truncatingIfNeeded: code)
+                    if code & 0x7F == 0 || values[code - 1] == .max || values[code - 1] &- UInt8(truncatingIfNeeded: code - 1) != delta {
+                        first = code
+                    }
+                    if code & 0x7F == 0x7F || values[code + 1] == .max || values[code + 1] &- UInt8(truncatingIfNeeded: code + 1) != delta {
+                        entries.append(
+                            Binary.Base.Values.run(
+                                from: UInt8(truncatingIfNeeded: first),
+                                through: UInt8(truncatingIfNeeded: code),
+                                adding: delta
+                            )
+                        )
+                    }
+                }
                 self.entries = entries
+                self.steps = steps
                 self.width = width
                 self.pad = pad
             }
@@ -60,17 +69,31 @@
 
         @inlinable
         var symbols: [Byte] {
-            entries[1024..<(1024 + width.radix)].map { Byte(bitPattern: UInt8(truncatingIfNeeded: $0)) }
+            entries[0..<width.radix].map { Byte(bitPattern: UInt8(truncatingIfNeeded: $0)) }
         }
 
         @inlinable
         func symbol(of value: UInt8) -> Byte? {
-            let place = 1024 + Int(value)
-            return Int(value) < width.radix ? Byte(bitPattern: UInt8(truncatingIfNeeded: entries[place])) : nil
+            Int(value) < width.radix ? Byte(bitPattern: UInt8(truncatingIfNeeded: entries[Int(value)])) : nil
         }
 
-        @inlinable
-        func value(of code: UInt8) -> UInt32 { entries[Int(code)] }
+        @usableFromInline
+        func value(of code: UInt8) -> UInt32 {
+            entries.withUnsafeBufferPointer { entries in
+                guard let entries = entries.baseAddress else { return .max }
+                let (found, invalid) = unsafe values(in: entries)(UInt64(code))
+                let refused = UInt32(truncatingIfNeeded: invalid & 0xFF)
+                return UInt32(truncatingIfNeeded: found & 0xFF) | refused &* 0x0101_0101
+            }
+        }
+
+        @inline(__always)
+        func values(in entries: UnsafePointer<UInt32>) -> Binary.Base.Values {
+            unsafe Binary.Base.Values(
+                runs: entries + width.radix + steps,
+                count: self.entries.count - width.radix - steps
+            )
+        }
     }
 
     extension Binary.Base.Table {
@@ -107,9 +130,9 @@
                     return count == 0 ? 0 : nil
                 }
                 let runs = unsafe Binary.Base.Runs(
-                    first: Byte(bitPattern: UInt8(truncatingIfNeeded: entries[1024])),
-                    steps: entries + 1024 + width.radix,
-                    count: self.entries.count - 1024 - width.radix
+                    first: Byte(bitPattern: UInt8(truncatingIfNeeded: entries[0])),
+                    steps: entries + width.radix,
+                    count: self.steps
                 )
                 var written =
                     switch width {
@@ -256,10 +279,11 @@
         ) -> (read: Int, written: Int) {
             entries.withUnsafeBufferPointer { entries in
                 guard let entries = entries.baseAddress, let target = unsafe target else { return (0, 0) }
+                let values = unsafe values(in: entries)
                 return switch width {
-                case .sextet: unsafe Binary.Base.Group<6>.read(source, length, into: target, room: room, values: entries)
-                case .quartet: unsafe Binary.Base.Group<4>.read(source, length, into: target, room: room, values: entries)
-                case .quintet: unsafe Binary.Base.Group<5>.read(source, length, into: target, room: room, values: entries)
+                case .sextet: unsafe Binary.Base.Group<6>.read(source, length, into: target, room: room, values: values)
+                case .quartet: unsafe Binary.Base.Group<4>.read(source, length, into: target, room: room, values: values)
+                case .quintet: unsafe Binary.Base.Group<5>.read(source, length, into: target, room: room, values: values)
                 }
             }
         }

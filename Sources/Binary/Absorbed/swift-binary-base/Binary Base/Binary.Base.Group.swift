@@ -1,5 +1,6 @@
 #if Base
     import Byte
+    import CPU
 
     extension Binary.Base {
 
@@ -86,27 +87,29 @@
             _ length: Int,
             into target: UnsafeMutablePointer<UInt8>,
             room: Int,
-            values: UnsafePointer<UInt32>
+            values: Binary.Base.Values
         ) -> (read: Int, written: Int) {
             var offset = 0
             var written = 0
 
             @inline(__always)
-            func value(_ place: Int, _ lane: Int) -> UInt32 {
-                unsafe values[256 &* lane &+ Int(source[offset &+ place])]
-            }
-
-            @inline(__always)
-            func word(_ high: UInt32, _ low: UInt32) -> UInt64 {
-                (UInt64(high) &<< UInt64(truncatingIfNeeded: 4 &* bits) | UInt64(low)) &<< shift(8)
+            func word(_ values: UInt64) -> UInt64 {
+                let width = UInt64(truncatingIfNeeded: bits)
+                var packed = values.byteSwapped
+                packed = (packed & 0xFF00_FF00_FF00_FF00) &>> (8 &- width) | (packed & 0x00FF_00FF_00FF_00FF)
+                packed = (packed & 0xFFFF_0000_FFFF_0000) &>> (16 &- 2 &* width) | (packed & 0x0000_FFFF_0000_FFFF)
+                packed = (packed &>> 32) &<< (4 &* width) | (packed & 0xFFFF_FFFF)
+                return packed &<< shift(8)
             }
 
             var rounds = room < stride ? 0 : min(length / 8, (room &- stride) / max(bits, 1) &+ 1)
             while rounds > 0 {
-                let high = value(0, 3) | value(1, 2) | value(2, 1) | value(3, 0)
-                let low = value(4, 3) | value(5, 2) | value(6, 1) | value(7, 0)
-                guard high | low != .max else { break }
-                let word = word(high, low)
+                let symbols = unsafe UInt64(
+                    littleEndian: UnsafeRawPointer(source + offset).loadUnaligned(as: UInt64.self)
+                )
+                let (found, invalid) = values(symbols)
+                guard CPU.Secret.release(invalid) == 0 else { break }
+                let word = word(found)
                 if bits == 4 {
                     unsafe Binary.Base.Memory.store(UInt32(truncatingIfNeeded: word &>> 32), at: target + written)
                 } else {
@@ -117,10 +120,16 @@
                 written &+= bits
             }
             while length &- offset >= characters, room &- written >= bytes {
-                let high = characters == 2 ? value(0, 3) | value(1, 2) : value(0, 3) | value(1, 2) | value(2, 1) | value(3, 0)
-                let low = characters == 8 ? value(4, 3) | value(5, 2) | value(6, 1) | value(7, 0) : 0
-                guard high | low != .max else { break }
-                let word = word(high, low)
+                var symbols: UInt64 = 0
+                var index = 0
+                while index < characters {
+                    symbols |= unsafe UInt64(source[offset &+ index]) &<< UInt64(truncatingIfNeeded: 8 &* index)
+                    index &+= 1
+                }
+                let taken = UInt64.max &>> UInt64(truncatingIfNeeded: 64 &- 8 &* characters)
+                let (found, invalid) = values(symbols)
+                guard CPU.Secret.release(invalid & taken) == 0 else { break }
+                let word = word(found & taken)
                 var place = 0
                 while place < bytes {
                     unsafe target[written &+ place] = UInt8(truncatingIfNeeded: word &>> UInt64(truncatingIfNeeded: 56 &- 8 &* place))

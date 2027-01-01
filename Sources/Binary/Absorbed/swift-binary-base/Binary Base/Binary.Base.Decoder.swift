@@ -1,5 +1,6 @@
 #if Base
     import Byte
+    import CPU
     import Cardinal
     import Ordinal
 
@@ -92,7 +93,8 @@
         private var isWhole: Bool { values > 0 && values &* width.bits % 8 < width.bits }
 
         private var hasTrailingBits: Bool {
-            trailing == .zero && word &<< UInt64(truncatingIfNeeded: values &* width.bits / 8 &* 8) != 0
+            trailing == .zero
+                && CPU.Secret.release(word &<< UInt64(truncatingIfNeeded: values &* width.bits / 8 &* 8)) != 0
         }
 
         private mutating func refuse(_ code: UInt8, at position: UInt) {
@@ -113,7 +115,7 @@
             while read < count {
                 let code = unsafe source[read]
                 let value = table.value(of: code)
-                guard value != .max else { break }
+                guard CPU.Secret.release(value &>> 31) == 0 else { break }
                 values &+= 1
                 word |= UInt64(value) &<< UInt64(truncatingIfNeeded: 64 &- bits &* values)
                 last = (code, position)
@@ -131,7 +133,7 @@
             room: Int,
             skipping: (Byte) -> Bool
         ) -> Int {
-            let code = unsafe source[0]
+            let code = CPU.Secret.release(unsafe source[0])
             guard padding != .absent, code == pad, !ended, isWhole else {
                 if !skipping(Byte(bitPattern: code)) { refuse(code, at: position) }
                 position &+= 1
@@ -143,7 +145,7 @@
             }
             let count = min(length, width.characters &- values &- pads)
             var read = 0
-            while read < count, unsafe source[read] == code { read &+= 1 }
+            while read < count, CPU.Secret.release(unsafe source[read]) == code { read &+= 1 }
             pads &+= read
             position &+= UInt(truncatingIfNeeded: read)
             if values &+ pads == width.characters {

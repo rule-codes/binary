@@ -84,6 +84,7 @@ let package = Package(
             name: "Binary",
             dependencies: [
                 .product(name: "Byte", package: "byte"),
+                .product(name: "CPU", package: "cpu", condition: .when(traits: ["Base"])),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "Property", package: "property", condition: .when(traits: ["Base"])),
                 .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Serializer"])),
