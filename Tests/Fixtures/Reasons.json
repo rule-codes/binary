@@ -28,13 +28,6 @@
     "writer": 10235
   },
   {
-    "place": "Sources/Binary/Absorbed/swift-binary-base/Binary Base/Binary.Base.Memory.swift scratch unseen",
-    "digest": "2c96e637162f102f-c37d72e2206a7b3c",
-    "claim": "safe",
-    "reason": "The capacity is the literal 480, and the memory is only reached from the start the closure is handed; the elements written there are a Byte or a UInt8, which need no deinitialization.",
-    "writer": 10235
-  },
-  {
     "place": "Sources/Binary/Absorbed/swift-binary-base/Binary Base/Binary.Base.Memory.swift span unseen",
     "digest": "d4c23b28b429de02-e9e8380c823a5d08",
     "claim": "safe",
@@ -53,13 +46,6 @@
     "digest": "de45081af4f79916-fc950fe3d5840bef",
     "claim": "safe",
     "reason": "storeBytes takes any address for a type without references, and the word is UInt32 or UInt64. Group.read, the only caller, computes rounds from room and stride so that each word of stride bytes ends within the room.",
-    "writer": 10235
-  },
-  {
-    "place": "Sources/Binary/Absorbed/swift-binary-base/Binary Base/Binary.Base.Table.swift value index",
-    "digest": "a184f77ec5b2cca6-aad52f973c5d9a10",
-    "claim": "safe",
-    "reason": "code is a UInt8, so the index is 0 to 255, and entries, a constant that only Table.init writes, gets every place of the 1024 values appended there before the symbols.",
     "writer": 10235
   },
   {
