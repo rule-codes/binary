@@ -17,7 +17,6 @@ extension `Int16 Tests`.`Int16 byte encoding preserves values and endianness` {
 
     @Suite struct `No Int16 byte encoding integration cases are defined` {}
 
-    @Suite(.serialized) struct `No Int16 byte encoding performance cases are defined` {}
 }
 
 extension `Int16 Tests`.`Int16 byte encoding preserves values and endianness`
@@ -115,7 +114,6 @@ extension `Int16 Tests`.`Int16 byte encoding preserves values and endianness`
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
             @Suite struct Integration {}
-            @Suite(.serialized) struct Performance {}
         }
     }
 

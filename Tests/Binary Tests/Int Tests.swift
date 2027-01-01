@@ -17,7 +17,6 @@ extension `Int Tests`.`Int serialization preserves signed values and byte order`
 
     @Suite struct `No Int serialization integration cases are defined` {}
 
-    @Suite(.serialized) struct `No Int serialization performance cases are defined` {}
 }
 
 extension `Int Tests` {
@@ -33,7 +32,6 @@ extension `Int Tests`.`Int array serialization preserves element order and signe
 
     @Suite struct `No Int array serialization integration cases are defined` {}
 
-    @Suite(.serialized) struct `No Int array serialization performance cases are defined` {}
 }
 
 extension `Int Tests`.`Int serialization preserves signed values and byte order`
@@ -219,7 +217,6 @@ extension `Int Tests`.`Int array serialization preserves element order and signe
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
             @Suite struct Integration {}
-            @Suite(.serialized) struct Performance {}
         }
     }
 
@@ -229,7 +226,6 @@ extension `Int Tests`.`Int array serialization preserves element order and signe
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
             @Suite struct Integration {}
-            @Suite(.serialized) struct Performance {}
         }
     }
 

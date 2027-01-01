@@ -17,7 +17,6 @@ extension `UInt16 Tests`.`UInt16 byte encoding preserves values and endianness` 
 
     @Suite struct `UInt16 byte encoding interoperates with different collection views` {}
 
-    @Suite(.serialized) struct `No UInt16 byte encoding performance cases are defined` {}
 }
 
 extension `UInt16 Tests`.`UInt16 byte encoding preserves values and endianness`
@@ -173,7 +172,6 @@ extension `UInt16 Tests`.`UInt16 byte encoding preserves values and endianness`
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
             @Suite struct Integration {}
-            @Suite(.serialized) struct Performance {}
         }
     }
 

@@ -17,7 +17,6 @@ extension `FixedWidthInteger+Binary Tests`.`Fixed width integer byte views prese
 
     @Suite struct `No integer byte view integration cases are defined` {}
 
-    @Suite(.serialized) struct `No integer byte view performance cases are defined` {}
 }
 
 extension `FixedWidthInteger+Binary Tests`.`Fixed width integer byte views preserve width and endianness`
@@ -115,7 +114,6 @@ extension `FixedWidthInteger+Binary Tests`.`Fixed width integer byte views prese
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
             @Suite struct Integration {}
-            @Suite(.serialized) struct Performance {}
         }
     }
 

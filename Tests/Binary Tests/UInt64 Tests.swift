@@ -17,7 +17,6 @@ extension `UInt64 Tests`.`UInt64 byte encoding preserves values and endianness` 
 
     @Suite struct `No UInt64 byte encoding integration cases are defined` {}
 
-    @Suite(.serialized) struct `No UInt64 byte encoding performance cases are defined` {}
 }
 
 extension `UInt64 Tests`.`UInt64 byte encoding preserves values and endianness`
@@ -128,7 +127,6 @@ extension `UInt64 Tests`.`UInt64 byte encoding preserves values and endianness`
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
             @Suite struct Integration {}
-            @Suite(.serialized) struct Performance {}
         }
     }
 

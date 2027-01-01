@@ -17,7 +17,6 @@ extension `UInt32 Tests`.`UInt32 byte encoding preserves values and endianness` 
 
     @Suite struct `No UInt32 byte encoding integration cases are defined` {}
 
-    @Suite(.serialized) struct `No UInt32 byte encoding performance cases are defined` {}
 }
 
 extension `UInt32 Tests`.`UInt32 byte encoding preserves values and endianness`
@@ -120,7 +119,6 @@ extension `UInt32 Tests`.`UInt32 byte encoding preserves values and endianness`
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
             @Suite struct Integration {}
-            @Suite(.serialized) struct Performance {}
         }
     }
 

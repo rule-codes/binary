@@ -17,7 +17,6 @@ extension `Binary.Endianness Tests`.`Endianness defines byte order and its oppos
 
     @Suite struct `No endianness integration cases are defined` {}
 
-    @Suite(.serialized) struct `No endianness performance cases are defined` {}
 }
 
 extension `Binary.Endianness Tests`.`Endianness defines byte order and its opposite`
