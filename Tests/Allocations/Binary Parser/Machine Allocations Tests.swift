@@ -39,7 +39,7 @@
 
         @Test
         func `a program of an expected byte allocates 2 times`() {
-            let bytes: [Byte] = [UInt8]([1, 2]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2])
             Self.record("Binary.Machine.byte(_:in:)", expected: 2) {
                 Benchmark.consume(Binary.Machine.build { builder in Binary.Machine.byte(bytes[0], in: &builder) })
             }
@@ -47,7 +47,7 @@
 
         @Test
         func `a program of expected bytes allocates 2 times`() {
-            let bytes: [Byte] = [UInt8]([1, 2]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2])
             Self.record("Binary.Machine.bytes(_:in:)", expected: 2) {
                 Benchmark.consume(Binary.Machine.build { builder in Binary.Machine.bytes(bytes, in: &builder) })
             }
@@ -259,7 +259,7 @@
 
         @Test
         func `reading a byte allocates 4 times`() {
-            let bytes: [Byte] = [UInt8]([1, 2]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2])
             let parser = Binary.Machine.Parser<UInt8>.u8
             Self.record("Binary.Machine.Parser.parse(_:)", expected: 4) {
                 do {
@@ -281,7 +281,7 @@
 
         @Test
         func `reading a span allocates 5 times`() {
-            let bytes: [Byte] = [UInt8]([1, 2]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2])
             let parser = Binary.Machine.Parser<UInt8>.u8
             Self.record("Span.`Protocol`.parse(_:)", expected: 5) {
                 do {
@@ -294,7 +294,7 @@
 
         @Test
         func `reading a prefix of a span allocates 5 times`() {
-            let bytes: [Byte] = [UInt8]([1, 2]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2])
             let parser = Binary.Machine.Parser<UInt8>.u8
             Self.record("Span.`Protocol`.parse(prefix:)", expected: 5) {
                 do {
@@ -307,7 +307,7 @@
 
         @Test
         func `reading a whole span allocates 5 times`() {
-            let one: [Byte] = [UInt8]([1]).map(Byte.init(bitPattern:))
+            let one: [Byte] = [Byte](bitPatterns: [1])
             let parser = Binary.Machine.Parser<UInt8>.u8
             Self.record("Span.`Protocol`.parse(whole:)", expected: 5) {
                 do {
@@ -334,7 +334,7 @@
 
         @Test
         func `a validated value allocates nothing`() {
-            let zeros: [Byte] = [UInt8]([0, 0]).map(Byte.init(bitPattern:))
+            let zeros: [Byte] = [Byte](bitPatterns: [0, 0])
             let parser = Binary.Parse.Validated<Marker>(endianness: .big)
             Self.record("Binary.Parse.Validated.parse(_:)", expected: 0) {
                 do {
@@ -355,7 +355,7 @@
 
         @Test
         func `an integer of variable width allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2])
             let parser = Binary.Parse.Variable<UInt32>(count: 2, endianness: .big)
             Self.record("Binary.Parse.Variable.parse(_:)", expected: 0) {
                 do {
@@ -369,7 +369,7 @@
 
         @Test
         func `a raw value from a source allocates once`() {
-            let zeros: [Byte] = [UInt8]([0, 0]).map(Byte.init(bitPattern:))
+            let zeros: [Byte] = [Byte](bitPatterns: [0, 0])
             Self.record("Binary.Parseable.parse(from:)", expected: 1) {
                 do {
                     var source = zeros
@@ -382,7 +382,7 @@
 
         @Test
         func `a raw value of bytes allocates nothing`() {
-            let zeros: [Byte] = [UInt8]([0, 0]).map(Byte.init(bitPattern:))
+            let zeros: [Byte] = [Byte](bitPatterns: [0, 0])
             Self.record("Binary.Parseable.init(bytes:endianness:)", expected: 0) {
                 Benchmark.consume(Word(bytes: zeros))
             }
@@ -390,7 +390,7 @@
 
         @Test
         func `a tagged value from a source allocates once`() {
-            let zeros: [Byte] = [UInt8]([0, 0]).map(Byte.init(bitPattern:))
+            let zeros: [Byte] = [Byte](bitPatterns: [0, 0])
             Self.record("Tagged.parse(from:)", expected: 1) {
                 do {
                     var source = zeros
@@ -403,7 +403,7 @@
 
         @Test
         func `an inline array allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2])
             Self.record("InlineArray.init(parsing:endianness:)", expected: 0) {
                 do {
                     var input = bytes[...]

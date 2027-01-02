@@ -27,28 +27,28 @@ extension `UInt16 Tests`.`UInt16 byte encoding preserves values and endianness`
     func `Integer encoding writes bytes in little endian order`() {
         let value: UInt16 = 0x1234
         let bytes = value.bytes(endianness: .little)
-        #expect(bytes == [0x34, 0x12].map { Byte(bitPattern: $0) })
+        #expect(bytes == [Byte](bitPatterns: [0x34, 0x12]))
     }
 
     @Test
     func `Integer encoding writes bytes in big endian order`() {
         let value: UInt16 = 0x1234
         let bytes = value.bytes(endianness: .big)
-        #expect(bytes == [0x12, 0x34].map { Byte(bitPattern: $0) })
+        #expect(bytes == [Byte](bitPatterns: [0x12, 0x34]))
     }
 
     @Test
     func `Integer encoding represents zero with bytes that are all zero`() {
         let value: UInt16 = 0
-        #expect(value.bytes(endianness: .little) == [0x00, 0x00].map { Byte(bitPattern: $0) })
-        #expect(value.bytes(endianness: .big) == [0x00, 0x00].map { Byte(bitPattern: $0) })
+        #expect(value.bytes(endianness: .little) == [Byte](bitPatterns: [0x00, 0x00]))
+        #expect(value.bytes(endianness: .big) == [Byte](bitPatterns: [0x00, 0x00]))
     }
 
     @Test
     func `Integer encoding preserves the maximum unsigned value`() {
         let value: UInt16 = .max
-        #expect(value.bytes(endianness: .little) == [0xFF, 0xFF].map { Byte(bitPattern: $0) })
-        #expect(value.bytes(endianness: .big) == [0xFF, 0xFF].map { Byte(bitPattern: $0) })
+        #expect(value.bytes(endianness: .little) == [Byte](bitPatterns: [0xFF, 0xFF]))
+        #expect(value.bytes(endianness: .big) == [Byte](bitPatterns: [0xFF, 0xFF]))
     }
 
     @Test
@@ -72,7 +72,7 @@ extension `UInt16 Tests`.`UInt16 byte encoding preserves values and endianness`
     @Test
     func `Integer decoding and encoding recover the original bytes`() {
 
-        let originalBytes = [0x12, 0x34].map { Byte(bitPattern: $0) }
+        let originalBytes = [Byte](bitPatterns: [0x12, 0x34])
         let value = UInt16(bytes: originalBytes, endianness: .little)
         let recoveredBytes = value?.bytes(endianness: .little)
         #expect(recoveredBytes == originalBytes)
@@ -159,9 +159,9 @@ extension `UInt16 Tests`.`UInt16 byte encoding preserves values and endianness`
         let bytesLE = [Byte](serializing: values, endianness: .little)
         let bytesBE = [Byte](serializing: values, endianness: .big)
 
-        #expect(bytesLE == [0x02, 0x01, 0x04, 0x03].map { Byte(bitPattern: $0) })
+        #expect(bytesLE == [Byte](bitPatterns: [0x02, 0x01, 0x04, 0x03]))
 
-        #expect(bytesBE == [0x01, 0x02, 0x03, 0x04].map { Byte(bitPattern: $0) })
+        #expect(bytesBE == [Byte](bitPatterns: [0x01, 0x02, 0x03, 0x04]))
     }
 }
 

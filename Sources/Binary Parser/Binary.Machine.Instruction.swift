@@ -78,7 +78,7 @@
                 return .make(byte)
 
             case .bytes(let expected):
-                let found = try input.next(Index<Byte>.Count(Cardinal(UInt(expected.count))))
+                let found = try input.next(Index<Byte>.Count(UInt(expected.count)))
                 guard found.elementsEqual(expected) else {
                     throw .unexpectedBytes(expected: expected, found: Swift::Array(found))
                 }
@@ -87,7 +87,7 @@
 
             case .end:
                 guard input.isEmpty else {
-                    throw .expectedEnd(remaining: Index<Byte>.Count(Cardinal(UInt(input.count))))
+                    throw .expectedEnd(remaining: Index<Byte>.Count(UInt(input.count)))
                 }
                 return .make(())
 
@@ -123,7 +123,7 @@
 
         fileprivate func next(_ need: Index::Index<Byte>.Count) throws(Binary.Machine.Fault) -> SubSequence {
             let bytes = prefix(need)
-            let have = Index::Index<Byte>.Count(Cardinal(UInt(bytes.count)))
+            let have = Index::Index<Byte>.Count(UInt(bytes.count))
             guard have == need else { throw .insufficientBytes(need: need, have: have) }
             return bytes
         }
@@ -151,8 +151,8 @@
             guard read == size else {
                 seek(to: start)
                 throw .insufficientBytes(
-                    need: Index::Index<Byte>.Count(Cardinal(UInt(size))),
-                    have: Index::Index<Byte>.Count(Cardinal(UInt(count)))
+                    need: Index::Index<Byte>.Count(UInt(size)),
+                    have: Index::Index<Byte>.Count(UInt(count))
                 )
             }
             return endianness == .little ? value.byteSwapped : value

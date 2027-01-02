@@ -28,7 +28,7 @@ extension `Int64 Tests`.`Int64 byte encoding preserves values and endianness`
         let value: Int64 = 0x1234_5678_9ABC_DEF0
         let bytes = value.bytes(endianness: .little)
         #expect(
-            bytes == [0xF0, 0xDE, 0xBC, 0x9A, 0x78, 0x56, 0x34, 0x12].map { Byte(bitPattern: $0) }
+            bytes == [Byte](bitPatterns: [0xF0, 0xDE, 0xBC, 0x9A, 0x78, 0x56, 0x34, 0x12])
         )
     }
 
@@ -37,7 +37,7 @@ extension `Int64 Tests`.`Int64 byte encoding preserves values and endianness`
         let value: Int64 = 0x1234_5678_9ABC_DEF0
         let bytes = value.bytes(endianness: .big)
         #expect(
-            bytes == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0].map { Byte(bitPattern: $0) }
+            bytes == [Byte](bitPatterns: [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0])
         )
     }
 
@@ -46,11 +46,11 @@ extension `Int64 Tests`.`Int64 byte encoding preserves values and endianness`
         let value: Int64 = 0
         #expect(
             value.bytes(endianness: .little)
-                == [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00].map { Byte(bitPattern: $0) }
+                == [Byte](bitPatterns: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
         )
         #expect(
             value.bytes(endianness: .big)
-                == [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00].map { Byte(bitPattern: $0) }
+                == [Byte](bitPatterns: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
         )
     }
 
@@ -59,11 +59,11 @@ extension `Int64 Tests`.`Int64 byte encoding preserves values and endianness`
         let value: Int64 = .max
         #expect(
             value.bytes(endianness: .little)
-                == [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F].map { Byte(bitPattern: $0) }
+                == [Byte](bitPatterns: [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F])
         )
         #expect(
             value.bytes(endianness: .big)
-                == [0x7F, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF].map { Byte(bitPattern: $0) }
+                == [Byte](bitPatterns: [0x7F, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF])
         )
     }
 
@@ -72,11 +72,11 @@ extension `Int64 Tests`.`Int64 byte encoding preserves values and endianness`
         let value: Int64 = -1
         #expect(
             value.bytes(endianness: .little)
-                == [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF].map { Byte(bitPattern: $0) }
+                == [Byte](bitPatterns: [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF])
         )
         #expect(
             value.bytes(endianness: .big)
-                == [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF].map { Byte(bitPattern: $0) }
+                == [Byte](bitPatterns: [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF])
         )
     }
 
@@ -85,11 +85,11 @@ extension `Int64 Tests`.`Int64 byte encoding preserves values and endianness`
         let value: Int64 = .min
         #expect(
             value.bytes(endianness: .little)
-                == [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80].map { Byte(bitPattern: $0) }
+                == [Byte](bitPatterns: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80])
         )
         #expect(
             value.bytes(endianness: .big)
-                == [0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00].map { Byte(bitPattern: $0) }
+                == [Byte](bitPatterns: [0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
         )
     }
 

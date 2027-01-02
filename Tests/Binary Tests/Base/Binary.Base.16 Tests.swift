@@ -10,7 +10,7 @@
 
         @Test func `two symbols stand for one byte, there and back`() throws {
             let alphabet = try #require(Self.alphabet)
-            let bytes = ([0xDE, 0xAD, 0xBE, 0xEF] as [UInt8]).map(Byte.init(bitPattern:))
+            let bytes = [Byte](bitPatterns: [0xDE, 0xAD, 0xBE, 0xEF])
 
             #expect(alphabet.encode(bytes) == "DEADBEEF")
             #expect(try alphabet.decode("DEADBEEF") == bytes)

@@ -58,10 +58,7 @@
 
             @Test
             func `Custom alphabet path works`() throws {
-                let symbols = "ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba9876543210".utf8
-                    .map(
-                        Byte.init(bitPattern:)
-                    )
+                let symbols = [Byte](utf8: "ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba9876543210")
                 let alphabet = try #require(Binary.Base.`62`.Alphabet(symbols))
                 let encoded = Binary.Base.`62`.encode(UInt64(42), alphabet: alphabet)
                 let decoded = Binary.Base.`62`.decode(encoded, alphabet: alphabet)

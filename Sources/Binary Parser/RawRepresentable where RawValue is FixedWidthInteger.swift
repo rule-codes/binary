@@ -11,8 +11,8 @@
             Binary.Parser { input throws(Binary.Machine.Fault) in
                 guard let raw = RawValue(consuming: &input, endianness: .little) else {
                     throw .insufficientBytes(
-                        need: Index<Byte>.Count(Cardinal(UInt(MemoryLayout<RawValue>.size))),
-                        have: Index<Byte>.Count(Cardinal(UInt(input.count)))
+                        need: Index<Byte>.Count(UInt(MemoryLayout<RawValue>.size)),
+                        have: Index<Byte>.Count(UInt(input.count))
                     )
                 }
                 guard let value = Self(rawValue: raw) else {

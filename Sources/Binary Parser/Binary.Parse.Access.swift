@@ -29,7 +29,7 @@
             let copy = Swift::Array(bytes)
             var input = copy[0...]
             let value = try parser.parse(&input)
-            let consumed = Index<Byte>.Count(Cardinal(UInt(input.startIndex)))
+            let consumed = Index<Byte>.Count(UInt(input.startIndex))
             return (value: value, count: consumed)
         }
     }
@@ -50,7 +50,7 @@
                 throw .left(error)
             }
             guard input.isEmpty else {
-                throw .right(.end(remaining: Index<Byte>.Count(Cardinal(UInt(input.count)))))
+                throw .right(.end(remaining: Index<Byte>.Count(UInt(input.count))))
             }
             return value
         }

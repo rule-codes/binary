@@ -4,7 +4,7 @@ import Testing
 
 @Suite struct `Binary Integer Bytes Tests` {
     private func octets(_ values: [UInt8]) -> [Byte] {
-        values.map(Byte.init(bitPattern:))
+        [Byte](bitPatterns: values)
     }
 
     @Test

@@ -70,7 +70,7 @@
 
         @Test
         func `uleb128 unterminated faults`() {
-            let bytes: [Byte] = ([0x80, 0x80] as [UInt8]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [0x80, 0x80])
             do throws(Binary.Machine.Fault) {
                 _ = try bytes.span.parse(Binary.Machine.Parser<UInt64>.uleb128)
                 Issue.record("expected Binary.Machine.Fault")
@@ -84,14 +84,14 @@
 
         @Test
         func `uleb128 decodes via parseWhole`() throws {
-            let encoded = ([0xE5, 0x8E, 0x26] as [UInt8]).map(Byte.init(bitPattern:))
+            let encoded = [Byte](bitPatterns: [0xE5, 0x8E, 0x26])
             let value = try encoded.span.parse(whole: Binary.Machine.Parser<UInt64>.uleb128)
             #expect(value == 624485)
         }
 
         @Test
         func `sleb128 decodes via parseWhole`() throws {
-            let encoded = ([0x80, 0x7F] as [UInt8]).map(Byte.init(bitPattern:))
+            let encoded = [Byte](bitPatterns: [0x80, 0x7F])
             let value = try encoded.span.parse(whole: Binary.Machine.Parser<Int64>.sleb128)
             #expect(value == -128)
         }

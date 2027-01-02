@@ -10,8 +10,8 @@
     extension Greeting {
         static func serialize<Buffer>(_ greeting: Self, into buffer: inout Buffer)
         where Buffer: RangeReplaceableCollection, Buffer.Element == Byte {
-            buffer.append(contentsOf: "Hello, ".utf8.lazy.map(Byte.init(bitPattern:)))
-            buffer.append(contentsOf: greeting.name.utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(utf8: "Hello, ")
+            buffer.append(bitPatterns: greeting.name.utf8)
             buffer.append(Byte(bitPattern: UInt8(ascii: "!")))
         }
     }

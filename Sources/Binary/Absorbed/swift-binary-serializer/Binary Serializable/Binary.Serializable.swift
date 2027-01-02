@@ -105,7 +105,7 @@
         ) where Buffer.Element == Byte {
 
             let raw = serializable.rawValue
-            buffer.append(contentsOf: raw.utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(bitPatterns: raw.utf8)
         }
     }
 

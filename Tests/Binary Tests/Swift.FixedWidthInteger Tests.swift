@@ -49,7 +49,7 @@ extension `FixedWidthInteger+Binary Tests`.`Fixed width integer byte views prese
         let bytes = value.bytes(endianness: .little)
 
         #expect(bytes.count == 4)
-        #expect(bytes == [0x78, 0x56, 0x34, 0x12].map { Byte(bitPattern: $0) })
+        #expect(bytes == [Byte](bitPatterns: [0x78, 0x56, 0x34, 0x12]))
     }
 
     @Test
@@ -58,7 +58,7 @@ extension `FixedWidthInteger+Binary Tests`.`Fixed width integer byte views prese
         let bytes = value.bytes(endianness: .big)
 
         #expect(bytes.count == 4)
-        #expect(bytes == [0x12, 0x34, 0x56, 0x78].map { Byte(bitPattern: $0) })
+        #expect(bytes == [Byte](bitPatterns: [0x12, 0x34, 0x56, 0x78]))
     }
 
     @Test

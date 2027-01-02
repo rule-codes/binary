@@ -78,9 +78,7 @@
 
             @Test
             func `Custom alphabet round-trips`() throws {
-                let bytes = "ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba9876543210".utf8.map(
-                    Byte.init(bitPattern:)
-                )
+                let bytes = [Byte](utf8: "ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba9876543210")
                 let alphabet = try #require(Binary.Base.`62`.Alphabet(bytes))
 
                 #expect(alphabet.decode(Byte(bitPattern: UInt8(ascii: "Z"))) == 0)
@@ -96,9 +94,7 @@
             func `Hashable equality holds for same alphabet`() {
                 let a = Binary.Base.`62`.Alphabet.standard
                 let b = Binary.Base.`62`.Alphabet(
-                    "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".utf8.map(
-                        Byte.init(bitPattern:)
-                    )
+                    [Byte](utf8: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
                 )
                 #expect(a == b)
                 #expect(a.hashValue == b?.hashValue)

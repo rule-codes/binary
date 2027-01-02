@@ -16,7 +16,7 @@ extension `Tagged Tests`.`A tagged Double is its underlying Double's bytes` {
     @Test
     func `A tagged Double is written as its Double and read back as one`() throws {
         let length = Tagged<`Tagged Tests`.Metres, Double>(_unchecked: 1)
-        #expect(length.bytes() == [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x3F].map { Byte(bitPattern: $0) })
+        #expect(length.bytes() == [Byte](bitPatterns: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x3F]))
         var buffer: [Byte] = []
         length.bytes(into: &buffer)
         #expect(buffer == 1.0.bytes())

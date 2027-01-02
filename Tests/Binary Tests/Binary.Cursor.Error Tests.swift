@@ -7,7 +7,7 @@
     @Suite struct `Binary.Cursor.Error Tests` {
         @Test
         func `A cursor and a reader count the bytes of their storage`() {
-            let bytes = [UInt8(0), 1, 2].map(Byte.init(bitPattern:))
+            let bytes = [Byte](bitPatterns: [UInt8(0), 1, 2])
             #expect(Binary.Cursor(storage: bytes.span).count == Cardinal(3))
             #expect(Binary.Reader(storage: bytes.span).count == Cardinal(3))
         }

@@ -28,7 +28,7 @@
         ) throws(Binary.Machine.Fault) -> Output {
             let (value, consumed) = try _parsePrefix(parser)
 
-            let total = Index<Byte>.Count(Cardinal(UInt(self.span.count)))
+            let total = Index<Byte>.Count(UInt(self.span.count))
             let remaining = total.subtract.saturating(consumed)
             guard remaining == .zero else {
                 throw Binary.Machine.Fault.expectedEnd(remaining: remaining)
@@ -51,7 +51,7 @@
             }
             var input = bytes[0...]
             let value = try parser.parse(&input)
-            return (value: value, count: Index<Byte>.Count(Cardinal(UInt(bytes.count - input.count))))
+            return (value: value, count: Index<Byte>.Count(UInt(bytes.count - input.count)))
         }
     }
 

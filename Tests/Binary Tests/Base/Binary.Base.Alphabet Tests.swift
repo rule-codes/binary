@@ -183,7 +183,7 @@
                     #expect(pieces == bytes)
                     #expect(parts == bytes)
                     #expect(spanned == bytes)
-                    #expect(alphabet.capacity(decoding: Cardinal(UInt(symbols.count))) >= Cardinal(UInt(length)))
+                    #expect(alphabet.capacity(decoding: Cardinal(counting: symbols)) >= Cardinal(UInt(length)))
                 }
             }
         }

@@ -109,7 +109,7 @@ extension Swift::FixedWidthInteger {
         @_disfavoredOverload
         @inlinable
         public init?(bytes: [UInt8], endianness: Binary.Endianness = .little) {
-            self.init(bytes: bytes.map(Byte.init(bitPattern:)), endianness: endianness)
+            self.init(bytes: [Byte](bitPatterns: bytes), endianness: endianness)
         }
     }
 

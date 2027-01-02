@@ -9,7 +9,7 @@
     extension Allocations {
         @Test
         func `a cursor at two positions allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Cursor.init(storage:reader:writer:)", expected: 0) {
                 do {
                     let cursor = try Binary.Cursor(storage: bytes.span, reader: 1, writer: 2)
@@ -22,7 +22,7 @@
 
         @Test
         func `the count of a cursor allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Cursor.count", expected: 0) {
                 let cursor = Binary.Cursor(storage: bytes.span)
                 Benchmark.consume(cursor.count)
@@ -31,7 +31,7 @@
 
         @Test
         func `the readable of a cursor allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Cursor.readable", expected: 0) {
                 let cursor = Binary.Cursor(storage: bytes.span)
                 Benchmark.consume(cursor.readable)
@@ -40,7 +40,7 @@
 
         @Test
         func `the writable of a cursor allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Cursor.writable", expected: 0) {
                 let cursor = Binary.Cursor(storage: bytes.span)
                 Benchmark.consume(cursor.writable)
@@ -49,7 +49,7 @@
 
         @Test
         func `the isReadable of a cursor allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Cursor.isReadable", expected: 0) {
                 let cursor = Binary.Cursor(storage: bytes.span)
                 Benchmark.consume(cursor.isReadable)
@@ -58,7 +58,7 @@
 
         @Test
         func `the isWritable of a cursor allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Cursor.isWritable", expected: 0) {
                 let cursor = Binary.Cursor(storage: bytes.span)
                 Benchmark.consume(cursor.isWritable)
@@ -67,7 +67,7 @@
 
         @Test
         func `the bytes of a cursor allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Cursor.bytes", expected: 0) {
                 let cursor = Binary.Cursor(storage: bytes.span)
                 Benchmark.consume(cursor.bytes.count)
@@ -76,7 +76,7 @@
 
         @Test
         func `a cursor reset allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Cursor.reset()", expected: 0) {
                 var cursor = Binary.Cursor(storage: bytes.span)
                 cursor.reset()
@@ -86,7 +86,7 @@
 
         @Test
         func `the buffer pointer of a cursor allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Cursor.withUnsafeBytes(_:)", expected: 0) {
                 let cursor = Binary.Cursor(storage: bytes.span)
                 Benchmark.consume(unsafe cursor.withUnsafeBytes { buffer in buffer.count })
@@ -95,7 +95,7 @@
 
         @Test
         func `a reader at an index allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.init(storage:index:)", expected: 0) {
                 do {
                     let reader = try Binary.Reader(storage: bytes.span, index: 1)
@@ -108,7 +108,7 @@
 
         @Test
         func `the index of a reader allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.index", expected: 0) {
                 let reader = Binary.Reader(storage: bytes.span)
                 Benchmark.consume(reader.index)
@@ -117,7 +117,7 @@
 
         @Test
         func `the start of a reader allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.start", expected: 0) {
                 let reader = Binary.Reader(storage: bytes.span)
                 Benchmark.consume(reader.start)
@@ -126,7 +126,7 @@
 
         @Test
         func `the end of a reader allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.end", expected: 0) {
                 let reader = Binary.Reader(storage: bytes.span)
                 Benchmark.consume(reader.end)
@@ -135,7 +135,7 @@
 
         @Test
         func `the count of a reader allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.count", expected: 0) {
                 let reader = Binary.Reader(storage: bytes.span)
                 Benchmark.consume(reader.count)
@@ -144,7 +144,7 @@
 
         @Test
         func `the remaining of a reader allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.remaining", expected: 0) {
                 let reader = Binary.Reader(storage: bytes.span)
                 Benchmark.consume(reader.remaining)
@@ -153,7 +153,7 @@
 
         @Test
         func `the hasRemaining of a reader allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.hasRemaining", expected: 0) {
                 let reader = Binary.Reader(storage: bytes.span)
                 Benchmark.consume(reader.hasRemaining)
@@ -162,7 +162,7 @@
 
         @Test
         func `the isAtEnd of a reader allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.isAtEnd", expected: 0) {
                 let reader = Binary.Reader(storage: bytes.span)
                 Benchmark.consume(reader.isAtEnd)
@@ -171,7 +171,7 @@
 
         @Test
         func `the first of a reader allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.first", expected: 0) {
                 let reader = Binary.Reader(storage: bytes.span)
                 Benchmark.consume(reader.first)
@@ -180,7 +180,7 @@
 
         @Test
         func `the bytes of a reader allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.bytes", expected: 0) {
                 let reader = Binary.Reader(storage: bytes.span)
                 Benchmark.consume(reader.bytes.count)
@@ -189,7 +189,7 @@
 
         @Test
         func `moving a reader by an offset allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.move(by:)", expected: 0) {
                 var reader = Binary.Reader(storage: bytes.span)
                 do {
@@ -203,7 +203,7 @@
 
         @Test
         func `moving a reader to a position allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.move(to:)", expected: 0) {
                 var reader = Binary.Reader(storage: bytes.span)
                 do {
@@ -217,7 +217,7 @@
 
         @Test
         func `finishing a reader allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.finish()", expected: 0) {
                 var reader = Binary.Reader(storage: bytes.span)
                 reader.finish()
@@ -227,7 +227,7 @@
 
         @Test
         func `a reader reset allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.reset()", expected: 0) {
                 var reader = Binary.Reader(storage: bytes.span)
                 reader.reset()
@@ -237,7 +237,7 @@
 
         @Test
         func `the buffer pointer of a reader allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.withUnsafeBytes(_:)", expected: 0) {
                 let reader = Binary.Reader(storage: bytes.span)
                 Benchmark.consume(unsafe reader.withUnsafeBytes { buffer in buffer.count })
@@ -246,7 +246,7 @@
 
         @Test
         func `reading a byte allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.byte()", expected: 0) {
                 var reader = Binary.Reader(storage: bytes.span)
                 do {
@@ -259,7 +259,7 @@
 
         @Test
         func `splitting a reader allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.split(_:)", expected: 0) {
                 var reader = Binary.Reader(storage: bytes.span)
                 do {
@@ -273,7 +273,7 @@
 
         @Test
         func `reading an integer allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.integer(_:byteCount:endianness:)", expected: 0) {
                 var reader = Binary.Reader(storage: bytes.span)
                 do {
@@ -286,7 +286,7 @@
 
         @Test
         func `reading a LEB128 allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.leb128(_:)", expected: 0) {
                 var reader = Binary.Reader(storage: bytes.span)
                 do {
@@ -299,7 +299,7 @@
 
         @Test
         func `a reader between two positions allocates nothing`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Binary.Reader.init(storage:start:end:)", expected: 0) {
                 do {
                     let reader = try Binary.Reader(storage: bytes.span, start: 1, end: 3)

@@ -27,42 +27,42 @@ extension `Int16 Tests`.`Int16 byte encoding preserves values and endianness`
     func `Integer encoding writes bytes in little endian order`() {
         let value: Int16 = 0x1234
         let bytes = value.bytes(endianness: .little)
-        #expect(bytes == [0x34, 0x12].map { Byte(bitPattern: $0) })
+        #expect(bytes == [Byte](bitPatterns: [0x34, 0x12]))
     }
 
     @Test
     func `Integer encoding writes bytes in big endian order`() {
         let value: Int16 = 0x1234
         let bytes = value.bytes(endianness: .big)
-        #expect(bytes == [0x12, 0x34].map { Byte(bitPattern: $0) })
+        #expect(bytes == [Byte](bitPatterns: [0x12, 0x34]))
     }
 
     @Test
     func `Integer encoding represents zero with bytes that are all zero`() {
         let value: Int16 = 0
-        #expect(value.bytes(endianness: .little) == [0x00, 0x00].map { Byte(bitPattern: $0) })
-        #expect(value.bytes(endianness: .big) == [0x00, 0x00].map { Byte(bitPattern: $0) })
+        #expect(value.bytes(endianness: .little) == [Byte](bitPatterns: [0x00, 0x00]))
+        #expect(value.bytes(endianness: .big) == [Byte](bitPatterns: [0x00, 0x00]))
     }
 
     @Test
     func `Integer encoding preserves the maximum positive value`() {
         let value: Int16 = .max
-        #expect(value.bytes(endianness: .little) == [0xFF, 0x7F].map { Byte(bitPattern: $0) })
-        #expect(value.bytes(endianness: .big) == [0x7F, 0xFF].map { Byte(bitPattern: $0) })
+        #expect(value.bytes(endianness: .little) == [Byte](bitPatterns: [0xFF, 0x7F]))
+        #expect(value.bytes(endianness: .big) == [Byte](bitPatterns: [0x7F, 0xFF]))
     }
 
     @Test
     func `Integer encoding preserves negative values`() {
         let value: Int16 = -1
-        #expect(value.bytes(endianness: .little) == [0xFF, 0xFF].map { Byte(bitPattern: $0) })
-        #expect(value.bytes(endianness: .big) == [0xFF, 0xFF].map { Byte(bitPattern: $0) })
+        #expect(value.bytes(endianness: .little) == [Byte](bitPatterns: [0xFF, 0xFF]))
+        #expect(value.bytes(endianness: .big) == [Byte](bitPatterns: [0xFF, 0xFF]))
     }
 
     @Test
     func `Integer encoding preserves the minimum negative value`() {
         let value: Int16 = .min
-        #expect(value.bytes(endianness: .little) == [0x00, 0x80].map { Byte(bitPattern: $0) })
-        #expect(value.bytes(endianness: .big) == [0x80, 0x00].map { Byte(bitPattern: $0) })
+        #expect(value.bytes(endianness: .little) == [Byte](bitPatterns: [0x00, 0x80]))
+        #expect(value.bytes(endianness: .big) == [Byte](bitPatterns: [0x80, 0x00]))
     }
 
     @Test

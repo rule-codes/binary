@@ -7,7 +7,7 @@
 
     extension Allocations {
         static let hex = Binary.Base.`16`.Alphabet("0123456789abcdef")
-        static let octets: [Byte] = [UInt8]([1, 2, 3]).map(Byte.init(bitPattern:))
+        static let octets: [Byte] = [Byte](bitPatterns: [1, 2, 3])
         static let symbols: [Byte] = [Byte](utf8: "010203")
 
         @Test
@@ -127,7 +127,7 @@
 
         @Test
         func `a base 62 alphabet allocates its table`() {
-            let alphabet: [Byte] = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`".utf8.map(Byte.init(bitPattern:))
+            let alphabet: [Byte] = [Byte](utf8: "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`")
             Self.record("Binary.Base.Digits.init(_:)", expected: 1) {
                 Benchmark.consume(Binary.Base.`62`.Alphabet(alphabet))
             }
@@ -150,7 +150,7 @@
 
         @Test
         func `decoding base 58 with an alphabet`() {
-            let symbols: [Byte] = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[".utf8.map(Byte.init(bitPattern:))
+            let symbols: [Byte] = [Byte](utf8: "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[")
             guard let alphabet = Binary.Base.`58`.Alphabet(symbols) else {
                 Issue.record("the alphabet is refused")
                 return
@@ -162,7 +162,7 @@
 
         @Test
         func `decoding base 62 with an alphabet`() {
-            let symbols: [Byte] = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`".utf8.map(Byte.init(bitPattern:))
+            let symbols: [Byte] = [Byte](utf8: "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`")
             guard let alphabet = Binary.Base.`62`.Alphabet(symbols) else {
                 Issue.record("the alphabet is refused")
                 return
@@ -174,7 +174,7 @@
 
         @Test
         func `decoding base 85 with an alphabet`() {
-            let symbols: [Byte] = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvw".utf8.map(Byte.init(bitPattern:))
+            let symbols: [Byte] = [Byte](utf8: "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvw")
             guard let alphabet = Binary.Base.`85`.Alphabet(symbols) else {
                 Issue.record("the alphabet is refused")
                 return
@@ -186,7 +186,7 @@
 
         @Test
         func `encoding base 58 with an alphabet`() {
-            let symbols: [Byte] = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[".utf8.map(Byte.init(bitPattern:))
+            let symbols: [Byte] = [Byte](utf8: "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[")
             guard let alphabet = Binary.Base.`58`.Alphabet(symbols) else {
                 Issue.record("the alphabet is refused")
                 return
@@ -198,7 +198,7 @@
 
         @Test
         func `encoding base 62 with an alphabet`() {
-            let symbols: [Byte] = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`".utf8.map(Byte.init(bitPattern:))
+            let symbols: [Byte] = [Byte](utf8: "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`")
             guard let alphabet = Binary.Base.`62`.Alphabet(symbols) else {
                 Issue.record("the alphabet is refused")
                 return
@@ -210,7 +210,7 @@
 
         @Test
         func `encoding base 85 with an alphabet`() {
-            let symbols: [Byte] = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvw".utf8.map(Byte.init(bitPattern:))
+            let symbols: [Byte] = [Byte](utf8: "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvw")
             guard let alphabet = Binary.Base.`85`.Alphabet(symbols) else {
                 Issue.record("the alphabet is refused")
                 return
@@ -229,7 +229,7 @@
 
         @Test
         func `a collection from bytes allocates its one buffer`() {
-            let bytes: [Byte] = [UInt8]([1, 2, 3, 4]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4])
             Self.record("Swift::RangeReplaceableCollection.init(bytes:endianness:)", expected: 1) {
                 Benchmark.consume([UInt16](bytes: bytes, endianness: .little))
             }

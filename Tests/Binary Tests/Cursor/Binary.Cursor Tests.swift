@@ -363,9 +363,9 @@
 
         private typealias Refusal = Binary.Cursor<Swift::Span<Byte>>.Error
 
-        private static let bytes = [UInt8](1...5).map(Byte.init(bitPattern:))
+        private static let bytes = [Byte](bitPatterns: [UInt8](1...5))
 
-        private static let far = Ordinal(UInt.max)
+        private static let far = Ordinal.max
 
         @Test
         func `each index moves up to its bounds and no further`() throws {
@@ -404,7 +404,7 @@
         @Test
         func `a position or an offset beyond Int is refused`() throws {
             var cursor = try Binary.Cursor(storage: Self.bytes.span, reader: 1, writer: 3)
-            let offset = Difference(polarity: .positive, magnitude: .init(Cardinal(UInt.max)))
+            let offset = Difference(polarity: .positive, magnitude: .init(Cardinal.max))
 
             #expect(throws: Refusal.overflow(.reader)) { try cursor.move(.reader, to: Self.far) }
             #expect(throws: Refusal.overflow(.writer)) { try cursor.move(.writer, to: Self.far) }

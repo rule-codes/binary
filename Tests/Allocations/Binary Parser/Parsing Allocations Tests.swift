@@ -19,7 +19,7 @@
 
         @Test
         func `parsing an array from a source copies its bytes`() {
-            let bytes: [Byte] = [UInt8]([1, 2]).map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2])
             Self.record("Swift.Array.parse(from:)", expected: 1) {
                 var source = bytes
                 do {

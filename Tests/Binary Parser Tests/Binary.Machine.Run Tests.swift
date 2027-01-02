@@ -35,7 +35,7 @@
         }
 
         private func count(_ value: UInt) -> Index<Byte>.Count {
-            Index<Byte>.Count(Cardinal(value))
+            Index<Byte>.Count(value)
         }
 
         private func fault<Output>(
@@ -162,7 +162,7 @@
             )
         }
 
-        @Test(arguments: [nil, Cardinal(UInt(Int.max)), Cardinal(UInt.max)] as [Cardinal?])
+        @Test(arguments: [nil, Cardinal(UInt(Int.max)), Cardinal.max] as [Cardinal?])
         func `Any depth is a limit, however large`(_ depth: Cardinal?) throws {
             var input = octets(0x28, 0x28, 0x28, 0x2E)[...]
             #expect(try nested(depth: depth).parse(&input) == 3)

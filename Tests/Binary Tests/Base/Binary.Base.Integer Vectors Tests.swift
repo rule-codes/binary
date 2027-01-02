@@ -9,7 +9,7 @@
         @Suite
         struct `Base 58 and 85 preserve integer golden vectors` {
             static let base58 = Binary.Base.`58`.Alphabet(
-                "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz".utf8.map(Byte.init(bitPattern:))
+                [Byte](utf8: "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz")
             )
             static let base85 = Binary.Base.`85`.Alphabet((UInt8(33)...UInt8(117)).map(Byte.init(bitPattern:)))
 

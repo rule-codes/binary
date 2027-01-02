@@ -15,7 +15,7 @@
         }
 
         private func octets(_ values: [UInt8]) -> [Byte] {
-            values.map(Byte.init(bitPattern:))
+            [Byte](bitPatterns: values)
         }
 
         @Test
@@ -46,7 +46,7 @@
 
         @Test
         func `Variable reads a chosen width and extends the sign`() throws {
-            let width = Index<Byte>.Count(Cardinal(2 as UInt))
+            let width = Index<Byte>.Count(2)
             var input = octets([0xFE, 0xFF])[...]
             #expect(try #require(Binary.Parse.Variable<Int32>(count: width, endianness: .little)).parse(&input) == -2)
             var big = octets([0xFF, 0xFE])[...]
@@ -59,7 +59,7 @@
             #expect(Binary.Parse.Variable<UInt16>(count: 1, endianness: .big) != nil)
             #expect(Binary.Parse.Variable<UInt16>(count: 2, endianness: .big) != nil)
             #expect(Binary.Parse.Variable<UInt16>(count: 3, endianness: .big) == nil)
-            #expect(Binary.Parse.Variable<UInt16>(count: Index<Byte>.Count(Cardinal(UInt.max)), endianness: .big) == nil)
+            #expect(Binary.Parse.Variable<UInt16>(count: Index<Byte>.Count(Cardinal.max), endianness: .big) == nil)
         }
 
         @Test(arguments: [1, 2, 3, 7, 8] as [UInt], [0x00, 0x01, 0x7F, 0x80, 0xFF] as [UInt8])
@@ -69,7 +69,7 @@
             let missing = 8 - size
             let signed = octets(Array(repeating: first >= 0x80 ? 0xFF : 0x00, count: missing)) + bytes
             let unsigned = octets(Array(repeating: 0x00, count: missing)) + bytes
-            let count = Index<Byte>.Count(Cardinal(width))
+            let count = Index<Byte>.Count(width)
             for endianness in [Binary.Endianness.big, .little] {
                 let source = (endianness == .big ? bytes : bytes.reversed()) + octets([0x99])
                 var input = source[...]
@@ -143,7 +143,7 @@
             let parser = Binary.Parse.Converting<UInt16, UInt16>(endianness: .big)
             let prefix = try parser.parse.prefix(octets([0, 7, 9]))
             #expect(prefix.value == 7)
-            #expect(prefix.count == Index<Byte>.Count(Cardinal(2 as UInt)))
+            #expect(prefix.count == Index<Byte>.Count(2))
             #expect(try Binary.Parse.Access(parser).whole(octets([0, 7])) == 7)
             #expect(throws: (any Swift.Error).self) { try parser.parse.whole(octets([0, 7, 9])) }
         }

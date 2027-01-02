@@ -100,7 +100,7 @@ extension `Int Tests`.`Int serialization preserves signed values and byte order`
 
     @Test
     func `Int decoding reconstructs a value from little endian bytes`() {
-        let bytes = [0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08].map { Byte(bitPattern: $0) }
+        let bytes = [Byte](bitPatterns: [0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08])
         let value = Int(bytes: bytes, endianness: .little)
 
         #if arch(x86_64) || arch(arm64)
@@ -114,7 +114,7 @@ extension `Int Tests`.`Int serialization preserves signed values and byte order`
 
     @Test
     func `Int decoding reconstructs a value from big endian bytes`() {
-        let bytes = [0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08].map { Byte(bitPattern: $0) }
+        let bytes = [Byte](bitPatterns: [0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08])
         let value = Int(bytes: bytes, endianness: .big)
 
         #if arch(x86_64) || arch(arm64)
@@ -149,7 +149,7 @@ extension `Int Tests`.`Int serialization preserves signed values and byte order`
 
     @Test
     func `decoding fails with incorrect byte count`() {
-        let bytes = [0x01, 0x02, 0x03].map { Byte(bitPattern: $0) }
+        let bytes = [Byte](bitPatterns: [0x01, 0x02, 0x03])
         let value = Int(bytes: bytes)
         #expect(value == nil)
     }
@@ -204,7 +204,7 @@ extension `Int Tests`.`Int array serialization preserves element order and signe
     @Test
     func `array decoding fails with incorrect byte count`() {
 
-        let bytes = [0x01, 0x02, 0x03].map { Byte(bitPattern: $0) }
+        let bytes = [Byte](bitPatterns: [0x01, 0x02, 0x03])
         let values = [Int](bytes: bytes)
         #expect(values == nil)
     }

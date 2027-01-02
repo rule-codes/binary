@@ -267,7 +267,7 @@
 
         @Test
         func `a piece reads no byte past its end and no byte before its start`() throws {
-            let bytes: [Byte] = [1, 2, 3, 4, 5].map { Byte(bitPattern: $0) }
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4, 5])
             var reader = Binary.Reader(storage: bytes.span)
             _ = try reader.byte()
             var piece = try reader.split(2)
@@ -305,7 +305,7 @@
 
         @Test
         func `a size the type cannot hold is refused`() {
-            let bytes: [Byte] = [1, 2, 3].map { Byte(bitPattern: $0) }
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3])
             var reader = Binary.Reader(storage: bytes.span)
             #expect(throws: Binary.Reader<Swift::Span<Byte>>.Error.width(byteCount: 3, bitWidth: 16)) {
                 _ = try reader.integer(UInt16.self, byteCount: 3, endianness: .big)
@@ -320,8 +320,7 @@
 
         @Test
         func `integers are read in the stated size and byte order`() throws {
-            let bytes: [Byte] = [0x01, 0x02, 0x03, 0x01, 0x02, 0x03, 0xFF, 0xFE]
-                .map { Byte(bitPattern: $0) }
+            let bytes: [Byte] = [Byte](bitPatterns: [0x01, 0x02, 0x03, 0x01, 0x02, 0x03, 0xFF, 0xFE])
             var reader = Binary.Reader(storage: bytes.span)
             let big = try reader.integer(UInt32.self, byteCount: 3, endianness: .big)
             #expect(big == 0x010203)
@@ -343,7 +342,7 @@
 
         @Test
         func `a reader over stated bounds reads between them alone`() throws {
-            let bytes: [Byte] = [1, 2, 3, 4, 5].map { Byte(bitPattern: $0) }
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3, 4, 5])
             var reader = try Binary.Reader(storage: bytes.span, start: 1, end: 3)
             let count = reader.count
             #expect(count == 2)
@@ -355,7 +354,7 @@
 
         @Test
         func `bounds outside the storage or reversed are refused`() {
-            let bytes: [Byte] = [1, 2, 3].map { Byte(bitPattern: $0) }
+            let bytes: [Byte] = [Byte](bitPatterns: [1, 2, 3])
             #expect(throws: (any Swift.Error).self) {
                 _ = try Binary.Reader(storage: bytes.span, start: 0, end: 4).count
             }
@@ -383,7 +382,7 @@
         #if LEB128
             @Test
             func `LEB128 numbers are read, and a cut one is refused without moving`() throws {
-                let bytes: [Byte] = [0xE5, 0x8E, 0x26, 0x7F, 0x80].map { Byte(bitPattern: $0) }
+                let bytes: [Byte] = [Byte](bitPatterns: [0xE5, 0x8E, 0x26, 0x7F, 0x80])
                 var reader = Binary.Reader(storage: bytes.span)
                 let unsigned = try reader.leb128(UInt32.self)
                 #expect(unsigned == 624485)
@@ -402,9 +401,9 @@
 
         private typealias Refusal = Binary.Reader<Swift::Span<Byte>>.Error
 
-        private static let bytes = [UInt8](1...5).map(Byte.init(bitPattern:))
+        private static let bytes = [Byte](bitPatterns: [UInt8](1...5))
 
-        private static let far = Ordinal(UInt.max)
+        private static let far = Ordinal.max
 
         @Test
         func `finish moves a reader to its end, past the bytes that are left`() throws {
@@ -452,15 +451,15 @@
         @Test
         func `a position, an offset or a size beyond Int is refused`() throws {
             var reader = try Binary.Reader(storage: Self.bytes.span, index: 1)
-            let offset = Difference(polarity: .positive, magnitude: .init(Cardinal(UInt.max)))
+            let offset = Difference(polarity: .positive, magnitude: .init(Cardinal.max))
 
             #expect(throws: Refusal.overflow) { try reader.move(to: Self.far) }
             #expect(throws: Refusal.overflow) { try reader.move(by: offset) }
             #expect(throws: Refusal.overflow) { try reader.move(by: Difference(exactly: Int.max)) }
-            #expect(throws: Refusal.overflow) { _ = try reader.split(Cardinal(UInt.max)).count }
+            #expect(throws: Refusal.overflow) { _ = try reader.split(Cardinal.max).count }
             #expect(throws: Refusal.overflow) { _ = try reader.split(Cardinal(UInt(Int.max))).count }
             #expect(throws: Refusal.width(byteCount: .max, bitWidth: 16)) {
-                _ = try reader.integer(UInt16.self, byteCount: Cardinal(UInt.max), endianness: .big)
+                _ = try reader.integer(UInt16.self, byteCount: Cardinal.max, endianness: .big)
             }
             let index = reader.index
             #expect(index == 1)

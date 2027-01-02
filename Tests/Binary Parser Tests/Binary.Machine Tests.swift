@@ -10,7 +10,7 @@
 
     @Suite struct `Binary.Machine Tests` {
         private func octets(_ values: [UInt8]) -> [Byte] {
-            values.map(Byte.init(bitPattern:))
+            [Byte](bitPatterns: values)
         }
 
         private func parse<Value>(_ parser: Binary.Machine.Parser<Value>, _ values: [UInt8]) throws(Binary.Machine.Fault) -> Value {
@@ -31,7 +31,7 @@
 
         @Test
         func `Taking, skipping and the end leaf consume what they name`() throws(Binary.Machine.Fault) {
-            let two = Index<Byte>.Count(Cardinal(2 as UInt))
+            let two = Index<Byte>.Count(2)
             let taken: Binary.Machine.Parser<[Byte]> = Binary.Machine.build { Binary.Machine.take(two, in: &$0) }
             #expect(try parse(taken, [7, 8]) == octets([7, 8]))
             let skipped: Binary.Machine.Parser<Void> = Binary.Machine.build { Binary.Machine.skip(two, in: &$0) }
@@ -43,7 +43,7 @@
 
         @Test
         func `Every fault names the type and what was expected`() {
-            let one = Index<Byte>.Count(Cardinal(1 as UInt))
+            let one = Index<Byte>.Count(1)
             let byte = Byte(bitPattern: 0x2A)
             let faults: [(Binary.Machine.Fault, String)] = [
                 (.insufficientBytes(need: one, have: one), "1 bytes for T, have 1"),
