@@ -1,5 +1,6 @@
 #if Serializer
     import Binary
+    import Binary_Test_Support
     import Byte
     import Testing
 
@@ -10,8 +11,8 @@
     extension Greeting {
         static func serialize<Buffer>(_ greeting: Self, into buffer: inout Buffer)
         where Buffer: RangeReplaceableCollection, Buffer.Element == Byte {
-            buffer.append(contentsOf: "Hello, ".utf8.lazy.map(Byte.init(bitPattern:)))
-            buffer.append(contentsOf: greeting.name.utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(utf8: "Hello, ")
+            buffer.append(bitPatterns: greeting.name.utf8)
             buffer.append(Byte(bitPattern: UInt8(ascii: "!")))
         }
     }
@@ -25,14 +26,14 @@
         static func serialize<Buffer>(_ element: Self, into buffer: inout Buffer)
         where Buffer: RangeReplaceableCollection, Buffer.Element == Byte {
             buffer.append(Byte(bitPattern: UInt8(ascii: "<")))
-            buffer.append(contentsOf: element.tag.utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(bitPatterns: element.tag.utf8)
             buffer.append(Byte(bitPattern: UInt8(ascii: ">")))
 
-            buffer.append(contentsOf: element.content.utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(bitPatterns: element.content.utf8)
 
             buffer.append(Byte(bitPattern: UInt8(ascii: "<")))
             buffer.append(Byte(bitPattern: UInt8(ascii: "/")))
-            buffer.append(contentsOf: element.tag.utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(bitPatterns: element.tag.utf8)
             buffer.append(Byte(bitPattern: UInt8(ascii: ">")))
         }
     }
@@ -44,11 +45,11 @@
     extension Container {
         static func serialize<Buffer>(_ container: Self, into buffer: inout Buffer)
         where Buffer: RangeReplaceableCollection, Buffer.Element == Byte {
-            buffer.append(contentsOf: "<div>".utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(utf8: "<div>")
             for child in container.children {
                 buffer.append(contentsOf: child.bytes)
             }
-            buffer.append(contentsOf: "</div>".utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(utf8: "</div>")
         }
     }
 
@@ -63,7 +64,7 @@
                 if index > 0 {
                     buffer.append(Byte(bitPattern: UInt8(ascii: "\n")))
                 }
-                buffer.append(contentsOf: line.utf8.lazy.map(Byte.init(bitPattern:)))
+                buffer.append(bitPatterns: line.utf8)
             }
         }
     }
@@ -82,7 +83,7 @@
         static func serialize<Buffer>(_ value: Self, into buffer: inout Buffer)
         where Buffer: RangeReplaceableCollection, Buffer.Element == Byte {
             buffer.append(Byte(bitPattern: UInt8(ascii: "<")))
-            buffer.append(contentsOf: value.text.utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(bitPatterns: value.text.utf8)
             buffer.append(Byte(bitPattern: UInt8(ascii: ">")))
         }
     }
@@ -116,7 +117,7 @@
             var buffer: [Byte] = []
             greeting.serialize(into: &buffer)
 
-            #expect(buffer == [Byte]("Hello, World!".utf8.lazy.map(Byte.init(bitPattern:))))
+            #expect(buffer == [Byte](utf8: "Hello, World!"))
         }
 
         @Test
@@ -125,7 +126,7 @@
 
             let bytes = greeting.bytes
 
-            #expect(bytes == [Byte]("Hello, Swift!".utf8.lazy.map(Byte.init(bitPattern:))))
+            #expect(bytes == [Byte](utf8: "Hello, Swift!"))
         }
 
         @Test
@@ -134,7 +135,7 @@
 
             let bytes: [Byte] = LargeContent.serialize(content)
 
-            #expect(bytes == [Byte]("Line 1\nLine 2\nLine 3".utf8.lazy.map(Byte.init(bitPattern:))))
+            #expect(bytes == [Byte](utf8: "Line 1\nLine 2\nLine 3"))
         }
 
         @Test
@@ -152,7 +153,7 @@
 
             let bytes: [Byte] = Greeting.serialize(greeting)
 
-            #expect(bytes == [Byte]("Hello, API!".utf8.lazy.map(Byte.init(bitPattern:))))
+            #expect(bytes == [Byte](utf8: "Hello, API!"))
         }
 
         @Test
@@ -190,7 +191,7 @@
             greeting.serialize(into: &buffer)
 
             #expect(
-                [Byte](buffer) == [Byte]("Hello, Contiguous!".utf8.lazy.map(Byte.init(bitPattern:)))
+                [Byte](buffer) == [Byte](utf8: "Hello, Contiguous!")
             )
         }
 
@@ -198,11 +199,11 @@
         func `append to existing buffer content`() {
             let greeting = Greeting(name: "Append")
 
-            var buffer: [Byte] = [Byte]("Prefix: ".utf8.lazy.map(Byte.init(bitPattern:)))
+            var buffer: [Byte] = [Byte](utf8: "Prefix: ")
             greeting.serialize(into: &buffer)
 
             #expect(
-                buffer == [Byte]("Prefix: Hello, Append!".utf8.lazy.map(Byte.init(bitPattern:)))
+                buffer == [Byte](utf8: "Prefix: Hello, Append!")
             )
         }
 
@@ -259,7 +260,7 @@
         func `empty content serializes correctly`() {
             let empty = Element(tag: "br", content: "")
 
-            #expect(empty.bytes == [Byte]("<br></br>".utf8.lazy.map(Byte.init(bitPattern:))))
+            #expect(empty.bytes == [Byte](utf8: "<br></br>"))
         }
 
         @Test
@@ -353,7 +354,7 @@
             }
 
             #expect(
-                buffer == [Byte]("<a>Link</a><b>Bold</b>".utf8.lazy.map(Byte.init(bitPattern:)))
+                buffer == [Byte](utf8: "<a>Link</a><b>Bold</b>")
             )
         }
 
@@ -371,6 +372,29 @@
             }
 
             #expect(results == ["<li>one</li>", "<li>two</li>", "<li>three</li>"])
+        }
+    }
+
+    extension `Binary.Serializable Tests`.Integration {
+
+        @Test
+        func `serializing appends the bytes of the value and nothing else`() {
+            #expect(Binary.Laws.appending(Pair(), to: Pair().bytes))
+            #expect(Binary.Laws.spanning(Pair()))
+        }
+    }
+
+    private struct Pair: Binary.Serializable {
+
+        let first = Byte(bitPattern: 1)
+        let second = Byte(bitPattern: 2)
+
+        static func serialize<Buffer: RangeReplaceableCollection>(
+            _ serializable: borrowing Self,
+            into buffer: inout Buffer
+        ) where Buffer.Element == Byte {
+            buffer.append(serializable.first)
+            buffer.append(serializable.second)
         }
     }
 #endif

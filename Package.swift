@@ -19,6 +19,10 @@ let package = Package(
             name: "Binary Standard Library Integration",
             targets: ["Binary Standard Library Integration"]
         ),
+        .library(
+            name: "Binary Test Support",
+            targets: ["Binary Test Support"]
+        ),
     ],
     traits: [
         .trait(name: "Base", description: "Absorbed Base integration"),
@@ -133,9 +137,18 @@ let package = Package(
             ]
         ),
 
+        .target(
+            name: "Binary Test Support",
+            dependencies: [
+                .target(name: "Binary"),
+                .target(name: "Binary Parser", condition: .when(traits: ["Parser"])),
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Binary Tests",
             dependencies: [
+                .target(name: "Binary Test Support"),
                 .target(name: "Binary"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
@@ -165,6 +178,7 @@ let package = Package(
         .testTarget(
             name: "Binary Parser Tests",
             dependencies: [
+                .target(name: "Binary Test Support"),
                 .target(name: "Binary"),
                 .target(name: "Binary Parser"),
                 .product(name: "Byte", package: "byte"),
